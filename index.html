@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PS Badminton</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+      :root {
+        --primary-yellow: #FFDE59;
+        --electric-blue: #3B82F6;
+      }
+      body[data-theme="dark"] {
+        --background: #0D1117;
+        --surface: #161B22;
+        --surface-alt: #1F242C;
+        --primary: var(--primary-yellow);
+        --primary-hover: #FFD700;
+        --secondary: var(--electric-blue);
+        --text-primary: #F0F6FC;
+        --text-secondary: #8B949E;
+        --border: #30363D;
+        --button-secondary-bg: #30363D;
+        --button-secondary-hover-bg: #404852;
+        --gradient-from: rgba(0,0,0,0.8);
+      }
+       body[data-theme="light"] {
+        --background: #F0F2F5;
+        --surface: #FFFFFF;
+        --surface-alt: #F8F9FA;
+        --primary: #FDB813;
+        --primary-hover: #EAA900;
+        --secondary: #007BFF;
+        --text-primary: #1C1E21;
+        --text-secondary: #65676B;
+        --border: #CED0D4;
+        --button-secondary-bg: #E4E6EB;
+        --button-secondary-hover-bg: #D8DADF;
+        --gradient-from: rgba(20,20,20,0.6);
+      }
+      body {
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        font-family: 'Poppins', sans-serif;
+        background-color: var(--background);
+        color: var(--text-primary);
+      }
+    </style>
+  <script type="importmap">
+{
+  "imports": {
+    "react": "https://esm.sh/react@^19.1.0",
+    "react-dom/": "https://esm.sh/react-dom@^19.1.0/",
+    "react/": "https://esm.sh/react@^19.1.0/"
+  }
+}
+</script>
+<link rel="stylesheet" href="/index.css">
+</head>
+  <body class="bg-[--background]">
+    <div id="root"></div>
+  <script type="module" src="/index.tsx"></script>
+</body>
+</html>
