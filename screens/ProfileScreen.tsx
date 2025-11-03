@@ -1,6 +1,6 @@
 import React from 'react';
 import { User, Page } from '../types';
-import { BellIcon, GiftIcon, TrophyIcon } from '../components/icons/NavigationIcons';
+import { BellIcon } from '../components/icons/NavigationIcons';
 import { Theme } from '../App';
 
 interface ProfileScreenProps {
@@ -12,12 +12,12 @@ interface ProfileScreenProps {
 }
 
 const ProfileMenuItem: React.FC<{ label: string; icon: React.ReactNode; onClick?: () => void }> = ({ label, icon, onClick }) => (
-  <button onClick={onClick} className="flex items-center w-full text-left p-4 bg-[--surface] rounded-xl hover:bg-[--surface-alt] transition-colors border border-[--border]">
-    <div className="p-2 bg-[--button-secondary-bg] rounded-lg">
+  <button onClick={onClick} className="flex items-center w-full text-left p-4 bg-(--surface) rounded-xl hover:bg-(--surface-alt) transition-colors border border-(--border)">
+    <div className="p-2 bg-(--button-secondary-bg) rounded-lg">
       {icon}
     </div>
-    <span className="ml-4 text-[--text-primary] font-medium">{label}</span>
-    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-[--text-secondary] ml-auto" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+    <span className="ml-4 text-(--text-primary) font-medium">{label}</span>
+    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-(--text-secondary) ml-auto" fill="none" viewBox="0 0 24 24" stroke="currentColor">
       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
     </svg>
   </button>
@@ -45,36 +45,39 @@ const MoonIcon: React.FC<{ className?: string }> = ({ className }) => (
 
 export const ProfileScreen: React.FC<ProfileScreenProps> = ({ user, onLogout, setActivePage, theme, toggleTheme }) => {
   return (
-    <div className="text-[--text-primary] pb-24 p-6">
+    <div className="text-(--text-primary) pb-24 p-6">
       <header className="relative flex flex-col items-center pt-8 pb-6">
-        <button onClick={toggleTheme} className="absolute top-0 right-0 p-2 rounded-full bg-[--surface] hover:bg-[--surface-alt] transition-colors border border-[--border]">
+        <button onClick={toggleTheme} className="absolute top-0 right-0 p-2 rounded-full bg-(--surface) hover:bg-(--surface-alt) transition-colors border border-(--border)">
             {theme === 'dark' ? <SunIcon className="w-6 h-6 text-yellow-400" /> : <MoonIcon className="w-6 h-6 text-gray-700" />}
         </button>
         <button onClick={() => setActivePage(Page.EditProfile)} className="relative">
-            <div className="w-28 h-28 rounded-full bg-gradient-to-br from-[--primary] to-orange-400 p-1">
-                <img src={user.avatarUrl} alt="User Avatar" className="w-full h-full rounded-full object-cover border-4 border-[--background]" />
+            <div className="w-28 h-28 rounded-full bg-linear-to-br from-(--primary) to-orange-400 p-1">
+                <img src={user.avatarUrl} alt="User Avatar" className="w-full h-full rounded-full object-cover border-4 border-(--background)" />
             </div>
         </button>
         <h1 className="text-2xl font-bold mt-4">{user.name}</h1>
-        <p className="text-[--text-secondary]">{user.email}</p>
+        <p className="text-(--text-secondary)">{user.email}</p>
       </header>
 
-       <div className="mb-8 bg-gradient-to-r from-[--surface-alt] to-[--surface] p-4 rounded-xl flex justify-around text-center border border-[--border]">
-            <div className="flex-1">
-                <p className="text-sm text-[--text-secondary]">Rank</p>
-                <p className="text-2xl font-bold text-[--primary]">#{user.ranking}</p>
-            </div>
-            <div className="w-px bg-[--border]"></div>
-            <div className="flex-1">
-                <p className="text-sm text-[--text-secondary]">Points</p>
-                <p className="text-2xl font-bold text-[--text-primary]">{user.rewardPoints.toLocaleString()}</p>
-            </div>
-            <div className="w-px bg-[--border]"></div>
-             <button onClick={() => setActivePage(Page.Tournaments)} className="flex-1 flex flex-col items-center justify-center hover:bg-[--surface-alt]/50 rounded-lg transition-colors p-1">
-                <TrophyIcon className="w-6 h-6 text-[--text-secondary]" />
-                <p className="text-xs text-[--text-secondary] mt-1">Leaderboard</p>
-            </button>
-        </div>
+        {/** Ranking/Points/Leaderboard temporarily hidden (not supported by DB) **/}
+        {false && (
+          <div className="mb-8 bg-linear-to-r from-(--surface-alt) to-(--surface) p-4 rounded-xl flex justify-around text-center border border-(--border)">
+              <div className="flex-1">
+                  <p className="text-sm text-(--text-secondary)">Rank</p>
+                  <p className="text-2xl font-bold text-(--primary)">#{user.ranking}</p>
+              </div>
+              <div className="w-px bg-(--border)"></div>
+              <div className="flex-1">
+                  <p className="text-sm text-(--text-secondary)">Points</p>
+                  <p className="text-2xl font-bold text-(--text-primary)">{user.rewardPoints.toLocaleString()}</p>
+              </div>
+              <div className="w-px bg-(--border)"></div>
+              <button onClick={() => setActivePage(Page.Tournaments)} className="flex-1 flex flex-col items-center justify-center hover:bg-(--surface-alt)/50 rounded-lg transition-colors p-1">
+                  <span className="w-6 h-6" />
+                  <p className="text-xs text-(--text-secondary) mt-1">Leaderboard</p>
+              </button>
+          </div>
+        )}
       
       <main className="space-y-3">
         <ProfileMenuItem 
@@ -82,24 +85,34 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ user, onLogout, se
             icon={<span className="text-xl">📅</span>} 
             onClick={() => setActivePage(Page.Bookings)}
         />
-        <ProfileMenuItem 
-            label="My Wallet" 
-            icon={<span className="text-xl">💳</span>} 
-            onClick={() => setActivePage(Page.MyWallet)}
-        />
-        <ProfileMenuItem
-            label="Rewards Center"
-            icon={<GiftIcon className="w-5 h-5 text-yellow-400" />}
-            onClick={() => setActivePage(Page.Rewards)}
-        />
-        <ProfileMenuItem
-            label="Refer & Earn"
-            icon={<GiftIcon className="w-5 h-5 text-[--text-secondary]" />}
-            onClick={() => setActivePage(Page.Referral)}
-        />
+        {/**
+         * Temporarily hidden (DB doesn't support these yet)
+         * <div className="mb-8 bg-linear-to-r from-(--surface-alt) to-(--surface) p-4 rounded-xl flex justify-around text-center border border-(--border)">
+         *   <div className="flex-1">
+         *     <p className="text-sm text-(--text-secondary)">Rank</p>
+         *     <p className="text-2xl font-bold text-(--primary)">#{user.ranking}</p>
+         *   </div>
+         *   <div className="w-px bg-(--border)"></div>
+         *   <div className="flex-1">
+         *     <p className="text-sm text-(--text-secondary)">Points</p>
+         *     <p className="text-2xl font-bold text-(--text-primary)">{user.rewardPoints.toLocaleString()}</p>
+         *   </div>
+         *   <div className="w-px bg-(--border)"></div>
+         *   <button onClick={() => setActivePage(Page.Tournaments)} className="flex-1 flex flex-col items-center justify-center hover:bg-(--surface-alt)/50 rounded-lg transition-colors p-1">
+         *     <span className="w-6 h-6" />
+         *     <p className="text-xs text-(--text-secondary) mt-1">Leaderboard</p>
+         *   </button>
+         * </div>
+         */}
+        {/**
+         * Temporarily hidden (DB doesn't support these yet)
+         * <ProfileMenuItem label="My Wallet" icon={<span className="text-xl">💳</span>} onClick={() => setActivePage(Page.MyWallet)} />
+         * <ProfileMenuItem label="Rewards Center" icon={<GiftIcon className="w-5 h-5 text-yellow-400" />} onClick={() => setActivePage(Page.Rewards)} />
+         * <ProfileMenuItem label="Refer & Earn" icon={<GiftIcon className="w-5 h-5 text-[--text-secondary]" />} onClick={() => setActivePage(Page.Referral)} />
+         */}
         <ProfileMenuItem 
             label="Notifications" 
-            icon={<BellIcon className="w-5 h-5 text-[--text-secondary]" />}
+            icon={<BellIcon className="w-5 h-5 text-(--text-secondary)" />}
             onClick={() => setActivePage(Page.Notifications)}
         />
         <ProfileMenuItem 

@@ -1,0 +1,244 @@
+// ============================================================================
+// SSB - Location & Facilities System
+// ============================================================================
+// Paste this code into https://dbdiagram.io/d to visualize facilities
+// ============================================================================
+
+Project SSB_LocationFacilities {
+  database_type: 'PostgreSQL'
+  Note: '''
+    # SSB - Location & Facilities System
+    
+    **Features:**
+    - 🏢 Sports facility locations (Larkin, Senai Saleng)
+    - 🏸 Badminton courts with real-time availability
+    - 🥊 Boxing classes with live participant tracking
+    - 📊 Revenue and usage analytics
+    - 📅 Dynamic scheduling system
+    
+    **Public Access:**
+    - No RLS - all users can see facilities
+    - Real-time availability updates
+  '''
+}
+
+// ============================================================================
+// ENUMS
+// ============================================================================
+
+Enum sport_type {
+  BADMINTON
+  BOXING
+}
+
+Enum timeslot_status {
+  AVAILABLE
+  BOOKED
+  MAINTENANCE
+  BLOCKED
+}
+
+// ============================================================================
+// LOCATION TABLES
+// ============================================================================
+
+Table locations {
+  id uuid [pk, default: `uuid_generate_v4()`]
+  name varchar(255) [not null, note: 'e.g., "Larkin", "Senai Saleng"']
+  address text [not null]
+  description text
+  latitude decimal(10,8)
+  longitude decimal(11,8)
+  phone_number varchar(20)
+  operating_hours jsonb [note: 'JSON: {"monday": "09:00-22:00", ...}']
+  amenities text[] [note: 'Array: ["parking", "shower", "locker"]']
+  is_active boolean [default: true]
+  
+  created_at timestamptz [default: `now()`]
+  updated_at timestamptz [default: `now()`]
+  
+  indexes {
+    (is_active)
+    (name)
+  }
+  
+  Note: '''
+    **Sports Facility Locations**
+    - Main venues for all activities
+    - Operating hours in JSON format
+    - Amenities as text array
+    - Geographic coordinates for maps
+  '''
+}
+
+Table location_images {
+  id uuid [pk, default: `uuid_generate_v4()`]
+  location_id uuid [ref: > locations.id, not null]
+  image_url text [not null]
+  alt_text varchar(255)
+  display_order integer [default: 0]
+  
+  created_at timestamptz [default: `now()`]
+  
+  indexes {
+    (location_id, display_order)
+  }
+  
+  Note: '''
+    **Location Gallery**
+    - Multiple images per location
+    - Ordered display for carousel
+    - Alt text for accessibility
+  '''
+}
+
+// ============================================================================
+// BADMINTON COURTS
+// ============================================================================
+
+Table courts {
+  id uuid [pk, default: `uuid_generate_v4()`]
+  location_id uuid [ref: > locations.id, not null]
+  name varchar(255) [not null, note: 'e.g., "Court 1", "Court 2"']
+  court_number integer [not null]
+  sport_type sport_type [default: 'BADMINTON', not null]
+  hourly_rate decimal(8,2) [not null, note: 'Base rate, can be overridden in timeslots']
+  is_active boolean [default: true]
+  
+  // Analytics fields (auto-updated via triggers)
+  total_bookings integer [default: 0]
+  total_revenue decimal(10,2) [default: 0.00]
+  
+  created_at timestamptz [default: `now()`]
+  updated_at timestamptz [default: `now()`]
+  
+  indexes {
+    (location_id, court_number) [unique]
+    (location_id, is_active)
+    (sport_type)
+  }
+  
+  Note: '''
+    **Badminton Courts**
+    - Physical courts at each location
+    - Analytics auto-updated via triggers
+    - Unique court numbers per location
+  '''
+}
+
+Table court_timeslots {
+  id uuid [pk, default: `uuid_generate_v4()`]
+  court_id uuid [ref: > courts.id, not null]
+  date date [not null]
+  start_time time [not null]
+  end_time time [not null]
+  status timeslot_status [default: 'AVAILABLE']
+  booking_id uuid [note: 'Filled when status = BOOKED']
+  price decimal(8,2) [not null, note: 'Can override court hourly_rate']
+  
+  created_at timestamptz [default: `now()`]
+  updated_at timestamptz [default: `now()`]
+  
+  indexes {
+    (court_id, date, start_time) [unique]
+    (court_id, date, status) [name: 'availability_lookup']
+    (date, start_time) [name: 'time_lookup']
+    (status) [name: 'status_filter']
+  }
+  
+  Note: '''
+    **Real-time Court Availability**
+    - Granular time slot management
+    - Dynamic pricing per slot
+    - Status auto-updated via triggers
+    - Optimized for availability queries
+  '''
+}
+
+// ============================================================================
+// BOXING CLASSES
+// ============================================================================
+
+Table boxing_classes {
+  id uuid [pk, default: `uuid_generate_v4()`]
+  location_id uuid [ref: > locations.id, not null]
+  name varchar(255) [not null, note: 'e.g., "Beginner Boxing", "Cardio Kickboxing"']
+  description text
+  coach_name varchar(255) [not null]
+  duration_minutes integer [default: 60, not null]
+  max_participants integer [default: 10, not null]
+  price decimal(8,2) [not null, note: 'Base price, can be overridden in schedules']
+  difficulty_level varchar(50) [note: 'Beginner, Intermediate, Advanced']
+  is_active boolean [default: true]
+  
+  // Analytics fields (auto-updated via triggers)
+  total_bookings integer [default: 0]
+  total_revenue decimal(10,2) [default: 0.00]
+  average_rating decimal(3,2) [default: 0.00, note: 'From reviews table']
+  
+  created_at timestamptz [default: `now()`]
+  updated_at timestamptz [default: `now()`]
+  
+  indexes {
+    (location_id, is_active)
+    (difficulty_level)
+    (coach_name)
+  }
+  
+  Note: '''
+    **Boxing Class Types**
+    - Class templates (Beginner, Advanced, etc.)
+    - Coach assignment per class type
+    - Analytics and ratings tracking
+    - Base pricing and capacity
+  '''
+}
+
+Table class_schedules {
+  id uuid [pk, default: `uuid_generate_v4()`]
+  boxing_class_id uuid [ref: > boxing_classes.id, not null]
+  class_date date [not null]
+  start_time time [not null]
+  end_time time [not null]
+  current_participants integer [default: 0, note: 'Auto-updated via triggers']
+  max_participants integer [not null, note: 'Can override class max_participants']
+  price decimal(8,2) [not null, note: 'Can override class price']
+  is_active boolean [default: true]
+  
+  created_at timestamptz [default: `now()`]
+  updated_at timestamptz [default: `now()`]
+  
+  indexes {
+    (boxing_class_id, class_date, start_time) [unique]
+    (boxing_class_id, class_date, current_participants) [name: 'availability_lookup']
+    (class_date, start_time) [name: 'schedule_lookup']
+    (class_date) [name: 'date_filter']
+  }
+  
+  Note: '''
+    **Class Schedule Instances**
+    - Specific class sessions with dates/times
+    - Live participant count tracking
+    - Dynamic pricing and capacity
+    - Optimized for availability queries
+  '''
+}
+
+// ============================================================================
+// RELATIONSHIPS VISUALIZATION
+// ============================================================================
+
+// Location -> Images (One-to-Many)
+Ref: locations.id < location_images.location_id [delete: cascade]
+
+// Location -> Courts (One-to-Many)
+Ref: locations.id < courts.location_id [delete: cascade]
+
+// Location -> Boxing Classes (One-to-Many)
+Ref: locations.id < boxing_classes.location_id [delete: cascade]
+
+// Court -> Timeslots (One-to-Many)
+Ref: courts.id < court_timeslots.court_id [delete: cascade]
+
+// Boxing Class -> Schedules (One-to-Many)
+Ref: boxing_classes.id < class_schedules.boxing_class_id [delete: cascade]

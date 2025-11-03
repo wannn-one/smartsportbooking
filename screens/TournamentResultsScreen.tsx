@@ -14,9 +14,9 @@ const TrophyIcon: React.FC<{ className?: string }> = ({ className }) => (
 export const TournamentResultsScreen: React.FC<TournamentResultsScreenProps> = ({ tournament, onBack }) => {
   const { winner, runnerUp } = tournament;
   return (
-    <div className="text-[--text-primary] min-h-screen bg-[--background]">
-      <header className="flex items-center p-4 border-b border-[--border] sticky top-0 bg-[--background]/80 backdrop-blur-lg z-10">
-        <button onClick={onBack} className="mr-4 p-2 rounded-full hover:bg-[--surface]">
+    <div className="text-(--text-primary) min-h-screen bg-(--background)">
+      <header className="flex items-center p-4 border-b border-(--border) sticky top-0 bg-(--background)/80 backdrop-blur-lg z-10">
+        <button onClick={onBack} className="mr-4 p-2 rounded-full hover:bg-(--surface)">
           <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
           </svg>
@@ -30,35 +30,35 @@ export const TournamentResultsScreen: React.FC<TournamentResultsScreenProps> = (
             {/* Winner Section */}
             <div className="flex flex-col items-center">
               <div className="relative">
-                <img src={winner.avatarUrl} alt={winner.name} className="w-40 h-40 rounded-full border-4 border-[--primary] shadow-lg shadow-[--primary]/20" />
-                <div className="absolute -bottom-4 left-1/2 -translate-x-1/2 bg-[--primary] text-black px-4 py-1 rounded-full text-sm font-bold uppercase tracking-wider flex items-center gap-1">
+                <img src={winner.avatarUrl} alt={winner.name} className="w-40 h-40 rounded-full border-4 border-(--primary) shadow-lg shadow-(--primary)/20" />
+                <div className="absolute -bottom-4 left-1/2 -translate-x-1/2 bg-(--primary) text-black px-4 py-1 rounded-full text-sm font-bold uppercase tracking-wider flex items-center gap-1">
                   <TrophyIcon className="w-4 h-4" />
                   Champion
                 </div>
               </div>
               <h2 className="text-3xl font-bold mt-8">{winner.name}</h2>
-              <p className="text-[--text-secondary]">Winner</p>
+              <p className="text-(--text-secondary)">Winner</p>
             </div>
             
             {/* Runner-up Section */}
             {runnerUp && (
               <div className="flex flex-col items-center opacity-80">
-                <img src={runnerUp.avatarUrl} alt={runnerUp.name} className="w-24 h-24 rounded-full border-4 border-[--border]" />
+                <img src={runnerUp.avatarUrl} alt={runnerUp.name} className="w-24 h-24 rounded-full border-4 border-(--border)" />
                 <h3 className="text-xl font-semibold mt-4">{runnerUp.name}</h3>
-                <p className="text-[--text-secondary]">Runner-up</p>
+                <p className="text-(--text-secondary)">Runner-up</p>
               </div>
             )}
             
             <button
               onClick={onBack} // Can later be changed to view full bracket
-              className="w-full max-w-sm mt-8 bg-[--button-secondary-bg] text-[--text-primary] font-bold py-3 rounded-lg hover:bg-[--button-secondary-hover-bg] transition-colors"
+              className="w-full max-w-sm mt-8 bg-(--button-secondary-bg) text-(--text-primary) font-bold py-3 rounded-lg hover:bg-(--button-secondary-hover-bg) transition-colors"
             >
               Back to Tournaments
             </button>
           </div>
         ) : (
           <div className="py-20">
-            <p className="text-[--text-secondary]">Results are not yet available for this tournament.</p>
+            <p className="text-(--text-secondary)">Results are not yet available for this tournament.</p>
           </div>
         )}
       </main>

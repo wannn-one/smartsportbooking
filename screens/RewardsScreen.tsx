@@ -74,7 +74,7 @@ export const RewardsScreen: React.FC<RewardsScreenProps> = ({ user, onBack }) =>
       </header>
 
       <main className="p-6 pb-10">
-        <div className="bg-gradient-to-br from-[--primary] to-orange-400 rounded-xl p-6 text-black shadow-lg text-center mb-6">
+        <div className="bg-linear-to-br from-[--primary] to-orange-400 rounded-xl p-6 text-black shadow-lg text-center mb-6">
             <p className="text-sm font-medium opacity-80 uppercase tracking-wider">Your Reward Points</p>
             <p className="text-5xl font-bold mt-1">{user.rewardPoints.toLocaleString()}</p>
         </div>

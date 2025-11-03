@@ -1,0 +1,109 @@
+// ============================================================================
+// SSB - User Management System
+// ============================================================================
+// Paste this code into https://dbdiagram.io/d to visualize user management
+// ============================================================================
+
+Project SSB_UserManagement {
+  database_type: 'PostgreSQL'
+  Note: '''
+    # SSB - User Management System
+    
+    **Features:**
+    - 👤 User profiles with role-based access (USER/ADMIN)
+    - 📱 Push notification token management
+    - 📊 User analytics tracking
+    - 🔒 Row Level Security (RLS) enabled
+    
+    **Security:**
+    - Users can only see their own data
+    - Admins can see all user data
+    - Push tokens are user-specific
+  '''
+}
+
+// ============================================================================
+// ENUMS
+// ============================================================================
+
+Enum user_role {
+  USER
+  ADMIN
+}
+
+Enum device_type {
+  WEB
+  IOS
+  ANDROID
+}
+
+// ============================================================================
+// USER MANAGEMENT TABLES
+// ============================================================================
+
+Table users {
+  id uuid [pk, default: `uuid_generate_v4()`]
+  email varchar(255) [unique, not null]
+  full_name varchar(255) [not null]
+  avatar_url text
+  phone_number varchar(20)
+  date_of_birth date
+  role user_role [default: 'USER']
+  is_active boolean [default: true]
+  
+  // Analytics fields
+  total_bookings integer [default: 0, note: 'Auto-updated via triggers']
+  total_tournaments integer [default: 0, note: 'Auto-updated via triggers']
+  last_booking_date timestamptz [note: 'Auto-updated via triggers']
+  
+  created_at timestamptz [default: `now()`]
+  updated_at timestamptz [default: `now()`]
+  
+  indexes {
+    (email) [unique]
+    (role)
+    (is_active)
+  }
+  
+  Note: '''
+    **User Profiles**
+    - Synced with Supabase Auth
+    - Analytics counters auto-updated
+    - Role-based access control
+    - RLS: Users see own data, Admins see all
+  '''
+}
+
+Table push_tokens {
+  id uuid [pk, default: `uuid_generate_v4()`]
+  user_id uuid [not null]
+  token text [not null, note: 'FCM token from client']
+  device_type device_type [not null]
+  device_name varchar(255) [note: 'e.g., "iPhone 15", "Chrome Browser"']
+  is_active boolean [default: true]
+  last_used timestamptz [default: `now()`]
+  
+  created_at timestamptz [default: `now()`]
+  updated_at timestamptz [default: `now()`]
+  
+  indexes {
+    (user_id, token) [unique]
+    (user_id, is_active)
+    (device_type, is_active)
+  }
+  
+  Note: '''
+    **Push Notification Tokens**
+    - FCM tokens for Web/iOS/Android
+    - Multiple devices per user supported
+    - Auto-cleanup of inactive tokens
+    - RLS: Users manage own tokens only
+  '''
+}
+
+// ============================================================================
+// RELATIONSHIPS VISUALIZATION
+// ============================================================================
+
+// One user can have multiple push tokens (multiple devices)
+Ref: users.id < push_tokens.user_id [delete: cascade]

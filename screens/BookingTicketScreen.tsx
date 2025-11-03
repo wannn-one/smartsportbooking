@@ -40,8 +40,8 @@ const QRCodePlaceholder: React.FC<{ className?: string }> = ({ className }) => (
 
 const TicketInfoRow: React.FC<{ label: string; value: string }> = ({ label, value }) => (
     <div className="flex justify-between items-start py-1">
-        <span className="text-[--text-secondary] text-sm">{label}</span>
-        <span className="text-[--text-primary] font-semibold text-right text-sm">{value}</span>
+        <span className="text-(--text-secondary) text-sm">{label}</span>
+        <span className="text-(--text-primary) font-semibold text-right text-sm">{value}</span>
     </div>
 );
 
@@ -49,9 +49,9 @@ export const BookingTicketScreen: React.FC<BookingTicketScreenProps> = ({ bookin
   const title = 'Badminton Court';
 
   return (
-    <div className="text-[--text-primary] min-h-screen bg-[--background]">
-      <header className="flex items-center p-4 border-b border-[--border] sticky top-0 bg-[--background]/80 backdrop-blur-lg z-10">
-        <button onClick={onBack} className="mr-4 p-2 rounded-full hover:bg-[--surface]">
+    <div className="text-(--text-primary) min-h-screen bg-(--background)">
+      <header className="flex items-center p-4 border-b border-(--border) sticky top-0 bg-(--background)/80 backdrop-blur-lg z-10">
+        <button onClick={onBack} className="mr-4 p-2 rounded-full hover:bg-(--surface)">
           <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
           </svg>
@@ -60,15 +60,15 @@ export const BookingTicketScreen: React.FC<BookingTicketScreenProps> = ({ bookin
       </header>
 
       <main className="p-6">
-        <div className="bg-gradient-to-br from-[--surface-alt] to-[--surface] rounded-2xl p-1 shadow-lg relative">
-          <div className="bg-[--surface] rounded-xl p-6">
+        <div className="bg-linear-to-br from-(--surface-alt) to-(--surface) rounded-2xl p-1 shadow-lg relative">
+          <div className="bg-(--surface) rounded-xl p-6">
             {/* Ticket Header */}
-            <div className="flex items-center gap-4 pb-4 border-b border-dashed border-[--border]">
-                <div className="bg-[--surface-alt] p-3 rounded-full flex-shrink-0">
-                    {React.cloneElement(booking.icon, { className: 'w-8 h-8 text-[--primary]' })}
+            <div className="flex items-center gap-4 pb-4 border-b border-dashed border-(--border)">
+                <div className="bg-(--surface-alt) p-3 rounded-full shrink-0">
+                    {React.cloneElement(booking.icon, { className: 'w-8 h-8 text-(--primary)' })}
                 </div>
                 <div>
-                    <h2 className="text-xl font-bold text-[--text-primary]">{title}</h2>
+                    <h2 className="text-xl font-bold text-(--text-primary)">{title}</h2>
                     <p className="text-sm font-semibold text-green-400">{booking.status}</p>
                 </div>
             </div>
@@ -76,11 +76,11 @@ export const BookingTicketScreen: React.FC<BookingTicketScreenProps> = ({ bookin
             {/* QR Code Section */}
             <div className="py-8 flex flex-col items-center">
                 <QRCodePlaceholder className="w-52 h-52" />
-                 <p className="text-[--text-secondary] mt-4 text-center text-sm">Present this QR code at the counter to check-in.</p>
+                 <p className="text-(--text-secondary) mt-4 text-center text-sm">Present this QR code at the counter to check-in.</p>
             </div>
 
             {/* Booking Details Section */}
-            <div className="space-y-3 pt-4 border-t border-dashed border-[--border]">
+            <div className="space-y-3 pt-4 border-t border-dashed border-(--border)">
                 <TicketInfoRow label="Location" value={booking.location} />
                 <TicketInfoRow label="Date" value={booking.date} />
                 <TicketInfoRow label="Time" value={booking.time} />
@@ -92,7 +92,7 @@ export const BookingTicketScreen: React.FC<BookingTicketScreenProps> = ({ bookin
 
         <button 
           onClick={onBack}
-          className="mt-8 w-full bg-[--button-secondary-bg] text-[--text-primary] font-bold py-3 rounded-xl hover:bg-[--button-secondary-hover-bg] transition-colors">
+          className="mt-8 w-full bg-(--button-secondary-bg) text-(--text-primary) font-bold py-3 rounded-xl hover:bg-(--button-secondary-hover-bg) transition-colors">
           Back to My Bookings
         </button>
       </main>

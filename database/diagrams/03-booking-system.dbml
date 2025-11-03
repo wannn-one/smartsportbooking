@@ -1,0 +1,222 @@
+// ============================================================================
+// SSB - Booking System
+// ============================================================================
+// Paste this code into https://dbdiagram.io/d to visualize booking system
+// ============================================================================
+
+Project SSB_BookingSystem {
+  database_type: 'PostgreSQL'
+  Note: '''
+    # SSB - Booking System
+    
+    **Features:**
+    - 📅 Main booking entity with calendar integration
+    - 🏸 Court bookings (badminton timeslots)
+    - 🥊 Class bookings (boxing sessions)
+    - 🔄 Recurring booking patterns
+    - 📊 Analytics and revenue tracking
+    
+    **Security:**
+    - RLS enabled - users see own bookings only
+    - Admins can see all bookings for analytics
+    - Auto-notifications via triggers
+  '''
+}
+
+// ============================================================================
+// ENUMS
+// ============================================================================
+
+Enum sport_type {
+  BADMINTON
+  BOXING
+}
+
+Enum booking_status {
+  UPCOMING
+  COMPLETED
+  CANCELLED
+}
+
+// ============================================================================
+// EXTERNAL REFERENCES (for visualization)
+// ============================================================================
+
+Table users {
+  id uuid [pk]
+  full_name varchar(255)
+  email varchar(255)
+  Note: 'External: User Management System'
+}
+
+Table locations {
+  id uuid [pk]
+  name varchar(255)
+  Note: 'External: Location & Facilities System'
+}
+
+Table courts {
+  id uuid [pk]
+  name varchar(255)
+  Note: 'External: Location & Facilities System'
+}
+
+Table court_timeslots {
+  id uuid [pk]
+  court_id uuid
+  date date
+  start_time time
+  Note: 'External: Location & Facilities System'
+}
+
+Table boxing_classes {
+  id uuid [pk]
+  name varchar(255)
+  Note: 'External: Location & Facilities System'
+}
+
+Table class_schedules {
+  id uuid [pk]
+  boxing_class_id uuid
+  class_date date
+  start_time time
+  Note: 'External: Location & Facilities System'
+}
+
+// ============================================================================
+// BOOKING SYSTEM TABLES
+// ============================================================================
+
+Table bookings {
+  id uuid [pk, default: `uuid_generate_v4()`]
+  user_id uuid [ref: > users.id, not null]
+  location_id uuid [ref: > locations.id, not null]
+  sport_type sport_type [not null]
+  booking_date date [not null]
+  total_amount decimal(10,2) [not null]
+  status booking_status [default: 'UPCOMING']
+  booking_reference varchar(20) [unique, not null, note: 'Auto-generated: SSB123456']
+  notes text
+  
+  // Calendar integration fields
+  calendar_event_id varchar(255) [note: 'External calendar system ID']
+  reminder_sent boolean [default: false, note: 'Auto-updated via triggers']
+  
+  created_at timestamptz [default: `now()`]
+  updated_at timestamptz [default: `now()`]
+  
+  indexes {
+    (user_id) [name: 'user_bookings']
+    (booking_date, status) [name: 'date_status_lookup']
+    (location_id, booking_date) [name: 'location_analytics']
+    (booking_reference) [unique, name: 'reference_lookup']
+    (sport_type, created_at) [name: 'analytics_lookup']
+  }
+  
+  Note: '''
+    **Main Booking Entity**
+    - Central booking record for all sports
+    - Auto-generates unique reference codes
+    - Calendar integration support
+    - Triggers auto-notifications and analytics
+    - RLS: Users see own bookings, Admins see all
+  '''
+}
+
+Table court_bookings {
+  id uuid [pk, default: `uuid_generate_v4()`]
+  booking_id uuid [ref: > bookings.id, not null]
+  court_timeslot_id uuid [ref: > court_timeslots.id, not null]
+  
+  created_at timestamptz [default: `now()`]
+  
+  indexes {
+    (booking_id) [name: 'booking_details']
+    (court_timeslot_id) [name: 'timeslot_bookings']
+  }
+  
+  Note: '''
+    **Badminton Court Reservations**
+    - Links bookings to specific court timeslots
+    - Multiple timeslots per booking supported
+    - Triggers update timeslot status to BOOKED
+    - RLS: Inherits from parent booking
+  '''
+}
+
+Table class_bookings {
+  id uuid [pk, default: `uuid_generate_v4()`]
+  booking_id uuid [ref: > bookings.id, not null]
+  class_schedule_id uuid [ref: > class_schedules.id, not null]
+  
+  created_at timestamptz [default: `now()`]
+  
+  indexes {
+    (booking_id) [name: 'booking_details']
+    (class_schedule_id) [name: 'class_bookings']
+  }
+  
+  Note: '''
+    **Boxing Class Reservations**
+    - Links bookings to specific class sessions
+    - Triggers update participant count
+    - Capacity management via triggers
+    - RLS: Inherits from parent booking
+  '''
+}
+
+Table recurring_bookings {
+  id uuid [pk, default: `uuid_generate_v4()`]
+  user_id uuid [ref: > users.id, not null]
+  sport_type sport_type [not null]
+  location_id uuid [ref: > locations.id, not null]
+  court_id uuid [ref: > courts.id, note: 'For badminton recurring bookings']
+  boxing_class_id uuid [ref: > boxing_classes.id, note: 'For boxing recurring bookings']
+  recurrence_pattern varchar(50) [not null, note: 'WEEKLY, DAILY, MONTHLY']
+  recurrence_days integer[] [note: 'Array: [1,3,5] for Mon,Wed,Fri']
+  start_time time [not null]
+  end_time time [not null]
+  start_date date [not null]
+  end_date date [note: 'NULL for indefinite recurring']
+  is_active boolean [default: true]
+  
+  created_at timestamptz [default: `now()`]
+  updated_at timestamptz [default: `now()`]
+  
+  indexes {
+    (user_id, is_active) [name: 'user_recurring']
+    (sport_type, is_active) [name: 'sport_recurring']
+    (location_id, is_active) [name: 'location_recurring']
+  }
+  
+  Note: '''
+    **Recurring Booking Patterns**
+    - Template for automatic booking creation
+    - Supports weekly/daily/monthly patterns
+    - Flexible day selection (array of weekdays)
+    - Background job processes these patterns
+    - RLS: Users manage own recurring patterns
+  '''
+}
+
+// ============================================================================
+// RELATIONSHIPS VISUALIZATION
+// ============================================================================
+
+// Main booking relationships
+Ref: users.id < bookings.user_id [delete: cascade]
+Ref: locations.id < bookings.location_id [delete: restrict]
+
+// Court booking details
+Ref: bookings.id < court_bookings.booking_id [delete: cascade]
+Ref: court_timeslots.id < court_bookings.court_timeslot_id [delete: restrict]
+
+// Class booking details
+Ref: bookings.id < class_bookings.booking_id [delete: cascade]
+Ref: class_schedules.id < class_bookings.class_schedule_id [delete: restrict]
+
+// Recurring booking relationships
+Ref: users.id < recurring_bookings.user_id [delete: cascade]
+Ref: locations.id < recurring_bookings.location_id [delete: restrict]
+Ref: courts.id < recurring_bookings.court_id [delete: restrict]
+Ref: boxing_classes.id < recurring_bookings.boxing_class_id [delete: restrict]

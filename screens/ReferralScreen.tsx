@@ -74,7 +74,7 @@ export const ReferralScreen: React.FC<ReferralScreenProps> = ({ user, onBack, on
             <p className="text-[--text-secondary] mt-2">Share your link and earn 50 points for every friend who completes their first booking.</p>
         </div>
 
-        <div className="bg-gradient-to-br from-[--primary] to-orange-500 rounded-xl p-6 text-black shadow-lg text-center">
+        <div className="bg-linear-to-br from-[--primary] to-orange-500 rounded-xl p-6 text-black shadow-lg text-center">
             <p className="text-sm font-medium opacity-80 uppercase tracking-wider">Your Reward Points</p>
             <p className="text-5xl font-bold mt-1">{user.rewardPoints.toLocaleString()}</p>
         </div>
@@ -82,7 +82,7 @@ export const ReferralScreen: React.FC<ReferralScreenProps> = ({ user, onBack, on
         <div>
             <label className="block text-sm font-medium text-[--text-secondary] mb-1">Your Referral Code</label>
             <div className="flex items-center gap-2">
-                <p className="flex-grow bg-[--surface] border border-dashed border-[--border] rounded-lg p-3 font-mono text-lg text-center">{user.referralCode}</p>
+                <p className="grow bg-[--surface] border border-dashed border-[--border] rounded-lg p-3 font-mono text-lg text-center">{user.referralCode}</p>
                 <button onClick={() => handleCopy(user.referralCode)} className="bg-[--button-secondary-bg] p-3 rounded-lg hover:bg-[--button-secondary-hover-bg] transition-colors">
                     {codeCopied ? 
                         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-6 h-6 text-green-400"><path d="M20 6 9 17l-5-5"/></svg>

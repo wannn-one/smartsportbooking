@@ -14,10 +14,10 @@ const NavItem: React.FC<{
   isActive: boolean;
   onClick: () => void;
 }> = ({ label, icon, isActive, onClick }) => {
-  const activeClass = isActive ? 'text-[--primary]' : 'text-[--text-secondary]';
+  const activeClass = isActive ? 'text-(--primary)' : 'text-(--text-secondary)';
   return (
-    <button onClick={onClick} className={`flex flex-col items-center justify-center w-full pt-2 pb-1 transition-all duration-300 ${activeClass} hover:text-[--primary]`}>
-      <div className={`relative flex items-center justify-center w-16 h-8 rounded-full transition-all duration-300 ${isActive ? 'bg-[--primary]/20' : ''}`}>
+    <button onClick={onClick} className={`flex flex-col items-center justify-center w-full pt-2 pb-1 transition-all duration-300 ${activeClass} hover:text-(--primary)`}>
+      <div className={`relative flex items-center justify-center w-16 h-8 rounded-full transition-all duration-300 ${isActive ? 'bg-(--primary)/20' : ''}`}>
         {icon}
       </div>
       <span className={`text-xs mt-0.5 transition-opacity duration-300 ${isActive ? 'opacity-100' : 'opacity-80'}`}>{label}</span>

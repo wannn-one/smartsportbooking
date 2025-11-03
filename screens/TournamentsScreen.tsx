@@ -16,11 +16,11 @@ const TabButton: React.FC<{ label: string; count?: number; isActive: boolean; on
     <button
         onClick={onClick}
         className={`w-full py-3 text-sm font-semibold transition-colors focus:outline-none flex justify-center items-center gap-2 ${
-            isActive ? 'border-b-2 border-[--primary] text-[--primary]' : 'text-[--text-secondary] hover:text-[--text-primary]'
+            isActive ? 'border-b-2 border-(--primary) text-(--primary)' : 'text-(--text-secondary) hover:text-(--text-primary)'
         }`}
     >
         {label} 
-        {count !== undefined && <span className={`text-xs px-1.5 py-0.5 rounded-full ${isActive ? 'bg-[--primary] text-black' : 'bg-[--surface-alt] text-[--text-secondary]'}`}>{count}</span>}
+        {count !== undefined && <span className={`text-xs px-1.5 py-0.5 rounded-full ${isActive ? 'bg-(--primary) text-black' : 'bg-(--surface-alt) text-(--text-secondary)'}`}>{count}</span>}
     </button>
 );
 
@@ -55,31 +55,31 @@ const TournamentCard: React.FC<{ tournament: Tournament; onRegister: (tournament
 
 
     return (
-        <div className="bg-[--surface] rounded-xl overflow-hidden shadow-lg border border-[--border]">
+        <div className="bg-(--surface) rounded-xl overflow-hidden shadow-lg border border-(--border)">
             <img src={tournament.bannerUrl} alt={tournament.name} className="w-full h-36 object-cover" />
             <div className="p-4">
                 <div className="flex justify-between items-start">
-                    <h3 className="font-bold text-lg text-[--text-primary] mb-1">{tournament.name}</h3>
-                    <BadmintonIcon className="w-6 h-6 text-[--primary]" />
+                    <h3 className="font-bold text-lg text-(--text-primary) mb-1">{tournament.name}</h3>
+                    <BadmintonIcon className="w-6 h-6 text-(--primary)" />
                 </div>
-                <div className="flex items-center text-sm text-[--text-secondary] space-x-4 mb-3">
+                <div className="flex items-center text-sm text-(--text-secondary) space-x-4 mb-3">
                     <span>📅 {tournament.date}</span>
                     <span>🏆 {tournament.prize}</span>
                 </div>
                  <div className="flex items-center justify-between">
                     <div>
-                        <span className="text-[--text-primary] font-semibold">{tournament.participants}</span>
-                        <span className="text-[--text-secondary]"> / {tournament.maxParticipants} players</span>
+                        <span className="text-(--text-primary) font-semibold">{tournament.participants}</span>
+                        <span className="text-(--text-secondary)"> / {tournament.maxParticipants} players</span>
                     </div>
                     <div className={`text-xs font-bold text-white px-2.5 py-1 rounded-full ${statusStyles[tournament.status]}`}>
                         {tournament.status}
                     </div>
                 </div>
             </div>
-             <div className="bg-[--surface-alt]/50 p-3">
+            <div className="bg-(--surface-alt)/50 p-3">
                 <button
                     onClick={handleButtonClick}
-                    className="w-full bg-[--primary] text-black font-bold py-2.5 rounded-lg hover:bg-[--primary-hover] transition-colors"
+                    className="w-full bg-(--primary) text-black font-bold py-2.5 rounded-lg hover:bg-(--primary-hover) transition-colors"
                 >
                     {getButtonText()}
                 </button>
@@ -102,7 +102,7 @@ const Leaderboard: React.FC<{ onViewUserProfile: (userId: string) => void }> = (
                  <button key={p.rank} onClick={() => onViewUserProfile(p.player.id)} className={`w-full bg-[--surface] p-3 rounded-lg flex items-center space-x-4 text-left ${tierColors[p.tier]} hover:bg-[--surface-alt] transition-colors`}>
                     <span className="font-bold text-lg text-[--text-secondary] w-8 text-center">{p.rank}</span>
                     <img src={p.player.avatarUrl} alt={p.player.name} className="w-10 h-10 rounded-full" />
-                    <div className="flex-grow">
+                    <div className="grow">
                         <p className="font-bold text-[--text-primary]">{p.player.name}</p>
                         <p className="text-xs text-[--text-secondary]">{p.tier}</p>
                     </div>
@@ -130,12 +130,12 @@ export const TournamentsScreen: React.FC<TournamentsScreenProps> = ({ onRegister
     const currentTournaments = MOCK_TOURNAMENTS.filter(t => t.status === activeTab);
     
     return (
-        <div className="text-[--text-primary] min-h-screen pb-24">
-            <header className="p-6 sticky top-0 bg-[--background]/80 backdrop-blur-lg z-10">
+        <div className="text-(--text-primary) min-h-screen pb-24">
+            <header className="p-6 sticky top-0 bg-(--background)/80 backdrop-blur-lg z-10">
                 <h1 className="text-3xl font-bold">Tournaments</h1>
             </header>
             
-            <div className="flex border-b border-[--border] sticky top-[84px] bg-[--background]/80 backdrop-blur-lg z-10">
+            <div className="flex border-b border-(--border) sticky top-[84px] bg-(--background)/80 backdrop-blur-lg z-10">
                 {tabs.map(tab => (
                     <TabButton 
                         key={tab.label}
@@ -164,7 +164,7 @@ export const TournamentsScreen: React.FC<TournamentsScreenProps> = ({ onRegister
                     </div>
                 ) : (
                     <div className="text-center py-20">
-                        <p className="text-[--text-secondary]">No tournaments found in this category.</p>
+                        <p className="text-(--text-secondary)">No tournaments found in this category.</p>
                     </div>
                 )}
             </main>

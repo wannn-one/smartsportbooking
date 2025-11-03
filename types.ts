@@ -34,6 +34,7 @@ export enum Page {
 
 export enum Sport {
   Badminton = 'BADMINTON',
+  Boxing = 'BOXING',
 }
 
 export interface User {
@@ -111,6 +112,10 @@ export interface CommunityPost {
 }
 
 export type TournamentStatus = 'Registration Open' | 'Live' | 'Completed';
+
+// DB-aligned enum aliases for integration with Supabase (non-breaking to UI types)
+export type BookingStatusDb = 'UPCOMING' | 'COMPLETED' | 'CANCELLED';
+export type TournamentStatusDb = 'REGISTRATION_OPEN' | 'LIVE' | 'COMPLETED';
 
 export interface Match {
     id: string;

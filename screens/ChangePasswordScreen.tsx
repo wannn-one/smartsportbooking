@@ -6,13 +6,13 @@ interface ChangePasswordScreenProps {
 
 const InputField: React.FC<{ label: string, id: string, value: string, onChange: (e: React.ChangeEvent<HTMLInputElement>) => void }> = ({ label, id, value, onChange }) => (
     <div>
-        <label htmlFor={id} className="block text-sm font-medium text-[--text-secondary] mb-1">{label}</label>
+        <label htmlFor={id} className="block text-sm font-medium text-(--text-secondary) mb-1">{label}</label>
         <input
             type="password"
             id={id}
             value={value}
             onChange={onChange}
-            className="w-full bg-[--surface] border border-[--border] text-[--text-primary] rounded-lg p-3 focus:ring-2 focus:ring-[--primary] focus:border-[--primary]"
+            className="w-full bg-(--surface) border border-(--border) text-(--text-primary) rounded-lg p-3 focus:ring-2 focus:ring-(--primary) focus:border-(--primary)"
         />
     </div>
 );
@@ -47,9 +47,9 @@ export const ChangePasswordScreen: React.FC<ChangePasswordScreenProps> = ({ onBa
     };
 
     return (
-        <div className="text-[--text-primary] min-h-screen bg-[--background]">
-            <header className="flex items-center p-4 border-b border-[--border] sticky top-0 bg-[--background]/80 backdrop-blur-lg z-10">
-                <button onClick={onBack} className="mr-4 p-2 rounded-full hover:bg-[--surface]">
+        <div className="text-(--text-primary) min-h-screen bg-(--background)">
+            <header className="flex items-center p-4 border-b border-(--border) sticky top-0 bg-(--background)/80 backdrop-blur-lg z-10">
+                <button onClick={onBack} className="mr-4 p-2 rounded-full hover:bg-(--surface)">
                     <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
                     </svg>
@@ -68,7 +68,7 @@ export const ChangePasswordScreen: React.FC<ChangePasswordScreenProps> = ({ onBa
                 <button
                     onClick={handleSaveChanges}
                     disabled={!canSave}
-                    className="w-full bg-[--primary] text-black font-bold py-3 rounded-lg text-lg hover:bg-[--primary-hover] transition-colors disabled:bg-[--text-secondary]/50 disabled:cursor-not-allowed mt-4"
+                    className="w-full bg-(--primary) text-black font-bold py-3 rounded-lg text-lg hover:bg-(--primary-hover) transition-colors disabled:bg-(--text-secondary)/50 disabled:cursor-not-allowed mt-4"
                 >
                     Save Changes
                 </button>

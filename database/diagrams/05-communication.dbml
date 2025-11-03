@@ -1,0 +1,298 @@
+// ============================================================================
+// SSB - Communication System
+// ============================================================================
+// Paste this code into https://dbdiagram.io/d to visualize communication
+// ============================================================================
+
+Project SSB_Communication {
+  database_type: 'PostgreSQL'
+  Note: '''
+    # SSB - Communication System
+    
+    **Features:**
+    - 🔔 In-app and push notifications with FCM
+    - 💬 Community forum with posts and comments
+    - 👍 Social interactions (likes, nested comments)
+    - ⭐ Review and rating system for boxing classes
+    - 📱 Multi-platform push notification support
+    
+    **Security:**
+    - RLS enabled for user-specific data
+    - Community posts are public (readable by all)
+    - Users can only modify their own content
+  '''
+}
+
+// ============================================================================
+// ENUMS
+// ============================================================================
+
+Enum notification_type {
+  BOOKING_CONFIRMATION
+  BOOKING_REMINDER
+  CLASS_REMINDER
+  TOURNAMENT_UPDATE
+  COMMUNITY_ACTIVITY
+}
+
+Enum notification_delivery_type {
+  IN_APP
+  PUSH
+  BOTH
+}
+
+Enum device_type {
+  WEB
+  IOS
+  ANDROID
+}
+
+// ============================================================================
+// EXTERNAL REFERENCES (for visualization)
+// ============================================================================
+
+Table users {
+  id uuid [pk]
+  full_name varchar(255)
+  email varchar(255)
+  Note: 'External: User Management System'
+}
+
+Table bookings {
+  id uuid [pk]
+  booking_reference varchar(20)
+  Note: 'External: Booking System'
+}
+
+Table boxing_classes {
+  id uuid [pk]
+  name varchar(255)
+  Note: 'External: Location & Facilities System'
+}
+
+Table push_tokens {
+  id uuid [pk]
+  user_id uuid
+  token text
+  device_type device_type
+  Note: 'External: User Management System'
+}
+
+// ============================================================================
+// NOTIFICATION SYSTEM
+// ============================================================================
+
+Table notifications {
+  id uuid [pk, default: `uuid_generate_v4()`]
+  user_id uuid [ref: > users.id, not null]
+  type notification_type [not null]
+  title varchar(255) [not null]
+  message text [not null]
+  delivery_type notification_delivery_type [default: 'BOTH']
+  is_read boolean [default: false]
+  reference_id uuid [note: 'booking_id, tournament_id, post_id, etc.']
+  reference_type varchar(50) [note: 'booking, tournament, community, etc.']
+  
+  // Push notification specific fields
+  push_sent boolean [default: false, note: 'Auto-updated by push service']
+  push_sent_at timestamptz [note: 'When push was successfully sent']
+  push_error text [note: 'Error message if push failed']
+  
+  // Scheduling fields
+  scheduled_for timestamptz [note: 'When to send (for reminders)']
+  sent_at timestamptz [note: 'When notification was delivered']
+  push_data jsonb [note: 'FCM payload data for deep linking']
+  
+  created_at timestamptz [default: `now()`]
+  
+  indexes {
+    (user_id, is_read) [name: 'user_unread']
+    (scheduled_for) [name: 'scheduled_notifications']
+    (push_sent, scheduled_for) [name: 'pending_push']
+    (type, created_at) [name: 'notification_timeline']
+    (reference_type, reference_id) [name: 'reference_lookup']
+  }
+  
+  Note: '''
+    **Notification System**
+    - Unified in-app and push notifications
+    - FCM integration for Web/iOS/Android
+    - Scheduled notifications (reminders)
+    - Rich push data for deep linking
+    - Auto-triggered by booking/tournament events
+    - RLS: Users see own notifications only
+  '''
+}
+
+// ============================================================================
+// COMMUNITY SYSTEM
+// ============================================================================
+
+Table community_posts {
+  id uuid [pk, default: `uuid_generate_v4()`]
+  user_id uuid [ref: > users.id, not null]
+  content text [not null, note: 'Post content/message']
+  image_url text [note: 'Optional image attachment']
+  likes_count integer [default: 0, note: 'Auto-updated via triggers']
+  comments_count integer [default: 0, note: 'Auto-updated via triggers']
+  is_active boolean [default: true, note: 'Soft delete flag']
+  
+  created_at timestamptz [default: `now()`]
+  updated_at timestamptz [default: `now()`]
+  
+  indexes {
+    (created_at) [name: 'post_timeline']
+    (user_id, created_at) [name: 'user_posts']
+    (is_active, created_at) [name: 'active_posts']
+    (likes_count) [name: 'popular_posts']
+  }
+  
+  Note: '''
+    **Community Forum Posts**
+    - Main posts in community forum
+    - Support text and image content
+    - Auto-counters for likes and comments
+    - Soft delete with is_active flag
+    - RLS: All can read, users modify own posts
+  '''
+}
+
+Table post_likes {
+  id uuid [pk, default: `uuid_generate_v4()`]
+  post_id uuid [ref: > community_posts.id, not null]
+  user_id uuid [ref: > users.id, not null]
+  
+  created_at timestamptz [default: `now()`]
+  
+  indexes {
+    (post_id, user_id) [unique, name: 'unique_like']
+    (post_id) [name: 'post_likes']
+    (user_id) [name: 'user_likes']
+  }
+  
+  Note: '''
+    **Post Likes**
+    - Users can like community posts
+    - One like per user per post (unique constraint)
+    - Triggers auto-update post likes_count
+    - RLS: All can read, users manage own likes
+  '''
+}
+
+Table post_comments {
+  id uuid [pk, default: `uuid_generate_v4()`]
+  post_id uuid [ref: > community_posts.id, not null]
+  user_id uuid [ref: > users.id, not null]
+  content text [not null]
+  parent_comment_id uuid [ref: > post_comments.id, note: 'For nested/reply comments']
+  is_active boolean [default: true, note: 'Soft delete flag']
+  
+  created_at timestamptz [default: `now()`]
+  updated_at timestamptz [default: `now()`]
+  
+  indexes {
+    (post_id) [name: 'post_comments']
+    (user_id) [name: 'user_comments']
+    (parent_comment_id) [name: 'comment_replies']
+    (post_id, created_at) [name: 'comment_timeline']
+  }
+  
+  Note: '''
+    **Post Comments**
+    - Comments on community posts
+    - Supports nested/reply comments
+    - Triggers auto-update post comments_count
+    - Soft delete with is_active flag
+    - RLS: All can read, users modify own comments
+  '''
+}
+
+// ============================================================================
+// REVIEW SYSTEM
+// ============================================================================
+
+Table reviews {
+  id uuid [pk, default: `uuid_generate_v4()`]
+  user_id uuid [ref: > users.id, not null]
+  booking_id uuid [ref: > bookings.id, note: 'Related booking (optional)']
+  boxing_class_id uuid [ref: > boxing_classes.id, note: 'Class being reviewed']
+  rating integer [not null, note: 'CHECK: rating >= 1 AND rating <= 5']
+  comment text [note: 'Optional review comment']
+  is_active boolean [default: true, note: 'Soft delete flag']
+  
+  created_at timestamptz [default: `now()`]
+  updated_at timestamptz [default: `now()`]
+  
+  indexes {
+    (boxing_class_id, rating) [name: 'class_ratings']
+    (user_id) [name: 'user_reviews']
+    (booking_id) [name: 'booking_reviews']
+    (boxing_class_id, created_at) [name: 'class_review_timeline']
+    (rating) [name: 'rating_filter']
+  }
+  
+  Note: '''
+    **Boxing Class Reviews**
+    - User reviews and ratings for boxing classes
+    - 1-5 star rating system with optional comments
+    - Linked to specific bookings when available
+    - Triggers update class average_rating
+    - RLS: Users manage own reviews only
+  '''
+}
+
+// ============================================================================
+// RELATIONSHIPS VISUALIZATION
+// ============================================================================
+
+// Notification relationships
+Ref: users.id < notifications.user_id [delete: cascade]
+
+// Community post relationships
+Ref: users.id < community_posts.user_id [delete: cascade]
+Ref: community_posts.id < post_likes.post_id [delete: cascade]
+Ref: users.id < post_likes.user_id [delete: cascade]
+Ref: community_posts.id < post_comments.post_id [delete: cascade]
+Ref: users.id < post_comments.user_id [delete: cascade]
+Ref: post_comments.id < post_comments.parent_comment_id [delete: cascade]
+
+// Review relationships
+Ref: users.id < reviews.user_id [delete: cascade]
+Ref: bookings.id < reviews.booking_id [delete: set null]
+Ref: boxing_classes.id < reviews.boxing_class_id [delete: cascade]
+
+// ============================================================================
+// NOTIFICATION FLOW EXAMPLES
+// ============================================================================
+
+/*
+Notification Flow Examples:
+
+1. Booking Confirmation:
+   - Trigger: New booking created
+   - Type: BOOKING_CONFIRMATION
+   - Delivery: BOTH (in-app + push)
+   - Scheduled: Immediate (NOW())
+   - Push Data: {"action": "view_booking", "booking_id": "uuid"}
+
+2. Booking Reminder:
+   - Trigger: Booking created
+   - Type: BOOKING_REMINDER  
+   - Delivery: BOTH
+   - Scheduled: 1 day before booking
+   - Push Data: {"action": "view_booking", "urgent": true}
+
+3. Class Reminder:
+   - Trigger: Boxing class booking
+   - Type: CLASS_REMINDER
+   - Delivery: PUSH (urgent)
+   - Scheduled: 1 hour before class
+   - Push Data: {"action": "view_booking", "sound": "default"}
+
+4. Community Activity:
+   - Trigger: Someone likes/comments on user's post
+   - Type: COMMUNITY_ACTIVITY
+   - Delivery: IN_APP
+   - Scheduled: Immediate
+   - Push Data: {"action": "view_post", "post_id": "uuid"}
+*/

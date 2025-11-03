@@ -255,35 +255,35 @@ export const MOCK_TOURNAMENTS: Tournament[] = [
     }
 ];
 
-export const MOCK_REFERRED_FRIENDS: ReferredFriend[] = [
-    {
-        id: 'ref1',
-        userId: 'user-jane-doe',
-        name: 'Jane Doe',
-        avatarUrl: 'https://picsum.photos/seed/friend1/100',
-        status: 'Reward Earned',
-        date: '2024-07-25',
-        pointsEarned: 50,
-    },
-    {
-        id: 'ref2',
-        userId: 'user-john-smith',
-        name: 'John Smith',
-        avatarUrl: 'https://picsum.photos/seed/friend2/100',
-        status: 'Joined',
-        date: '2024-07-28',
-        pointsEarned: 0,
-    },
-    {
-        id: 'ref3',
-        userId: 'user-sarah-lee',
-        name: 'Sarah Lee',
-        avatarUrl: 'https://picsum.photos/seed/friend3/100',
-        status: 'Reward Earned',
-        date: '2024-07-20',
-        pointsEarned: 50,
-    },
-];
+// export const MOCK_REFERRED_FRIENDS: ReferredFriend[] = [
+//     {
+//         id: 'ref1',
+//         userId: 'user-jane-doe',
+//         name: 'Jane Doe',
+//         avatarUrl: 'https://picsum.photos/seed/friend1/100',
+//         status: 'Reward Earned',
+//         date: '2024-07-25',
+//         pointsEarned: 50,
+//     },
+//     {
+//         id: 'ref2',
+//         userId: 'user-john-smith',
+//         name: 'John Smith',
+//         avatarUrl: 'https://picsum.photos/seed/friend2/100',
+//         status: 'Joined',
+//         date: '2024-07-28',
+//         pointsEarned: 0,
+//     },
+//     {
+//         id: 'ref3',
+//         userId: 'user-sarah-lee',
+//         name: 'Sarah Lee',
+//         avatarUrl: 'https://picsum.photos/seed/friend3/100',
+//         status: 'Reward Earned',
+//         date: '2024-07-20',
+//         pointsEarned: 50,
+//     },
+// ];
 
 export const MOCK_PLAYER_RANKINGS: PlayerRanking[] = [
     { rank: 1, player: { id: 'user-michael-lee', name: 'Michael Lee', avatarUrl: 'https://picsum.photos/seed/user3/100' }, points: 3450, tier: 'Platinum' },
@@ -304,27 +304,27 @@ export const MOCK_PROMOTIONS: Promotion[] = [
     { id: 'promo3', title: 'New Rackets In Stock', description: 'Check out the latest gear in our pro shop.', imageUrl: 'https://picsum.photos/seed/promo3/600/400'},
 ];
 
-const mockRewardsList: Omit<Reward, 'id' | 'icon'>[] = [
-    { title: 'RM5 Booking Voucher', description: 'Get RM5 off your next court booking.', points: 500 },
-    { title: 'Free 100-Plus Drink', description: 'Redeem a free isotonic drink at the counter.', points: 250 },
-    { title: 'Shuttlecock Tube', description: 'One tube of high-quality shuttlecocks.', points: 1000 },
-    { title: '20% Off Pro Shop', description: 'A voucher for 20% off any item in our pro shop.', points: 2000 },
-];
+// const mockRewardsList: Omit<Reward, 'id' | 'icon'>[] = [
+//     { title: 'RM5 Booking Voucher', description: 'Get RM5 off your next court booking.', points: 500 },
+//     { title: 'Free 100-Plus Drink', description: 'Redeem a free isotonic drink at the counter.', points: 250 },
+//     { title: 'Shuttlecock Tube', description: 'One tube of high-quality shuttlecocks.', points: 1000 },
+//     { title: '20% Off Pro Shop', description: 'A voucher for 20% off any item in our pro shop.', points: 2000 },
+// ];
 
-export const MOCK_REWARDS: Reward[] = mockRewardsList.map((r, i) => ({
-    ...r,
-    id: `rew${i+1}`,
-    icon: ['🎟️', '🥤', '🏸', '🏷️'][i]
-}));
+// export const MOCK_REWARDS: Reward[] = mockRewardsList.map((r, i) => ({
+//     ...r,
+//     id: `rew${i+1}`,
+//     icon: ['🎟️', '🥤', '🏸', '🏷️'][i]
+// }));
 
-export const MOCK_MY_VOUCHERS: Voucher[] = [
-    {
-        id: 'v1',
-        reward: MOCK_REWARDS[0],
-        code: 'PSB-5-ABCDE',
-        expiryDate: '2024-12-31'
-    }
-];
+// export const MOCK_MY_VOUCHERS: Voucher[] = [
+//     {
+//         id: 'v1',
+//         reward: MOCK_REWARDS[0],
+//         code: 'PSB-5-ABCDE',
+//         expiryDate: '2024-12-31'
+//     }
+// ];
 
 const generateCoachAvailability = (): { [date: string]: string[] } => {
     const availability: { [date: string]: string[] } = {};

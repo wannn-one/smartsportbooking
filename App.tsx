@@ -8,7 +8,7 @@ import { ConfirmationScreen } from './screens/ConfirmationScreen';
 import { ProfileScreen } from './screens/ProfileScreen';
 import { NotificationScreen } from './screens/NotificationScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
-import { MyWalletScreen } from './screens/MyWalletScreen';
+// import { MyWalletScreen } from './screens/MyWalletScreen';
 import { HelpCenterScreen } from './screens/HelpCenterScreen';
 import { MyBookingsScreen } from './screens/MyBookingsScreen';
 import { BookingTicketScreen } from './screens/BookingTicketScreen';
@@ -23,8 +23,8 @@ import { TournamentRegistrationScreen } from './screens/TournamentRegistrationSc
 import { TournamentConfirmationScreen } from './screens/TournamentConfirmationScreen';
 import { TournamentBracketScreen } from './screens/TournamentBracketScreen';
 import { TournamentResultsScreen } from './screens/TournamentResultsScreen';
-import { ReferralScreen } from './screens/ReferralScreen';
-import { RewardsScreen } from './screens/RewardsScreen';
+// import { ReferralScreen } from './screens/ReferralScreen';
+// import { RewardsScreen } from './screens/RewardsScreen';
 import { CoachProfileScreen } from './screens/CoachProfileScreen';
 import { CoachBookingScreen } from './screens/CoachBookingScreen';
 import { CoachBookingConfirmationScreen } from './screens/CoachBookingConfirmationScreen';
@@ -33,12 +33,12 @@ import { ChallengePlayerScreen } from './screens/ChallengePlayerScreen';
 import { ChallengeConfirmationScreen } from './screens/ChallengeConfirmationScreen';
 import { BottomNav } from './components/BottomNav';
 import { MOCK_PUBLIC_USERS } from './constants';
+import { useAuth } from './contexts/AuthContext';
 
 export type Theme = 'light' | 'dark';
 
 const App: React.FC = () => {
   const [showSplash, setShowSplash] = useState(true);
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [user, setUser] = useState<User | null>(null);
   const [activePage, setActivePage] = useState<Page>(Page.Home);
   const [theme, setTheme] = useState<Theme>('light');
@@ -50,6 +50,7 @@ const App: React.FC = () => {
   const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
   const [userProfileBackPage, setUserProfileBackPage] = useState<Page>(Page.Community);
   const [challengedUser, setChallengedUser] = useState<PublicUser | null>(null);
+  const { user: authUser, loading, signOut } = useAuth();
 
   useEffect(() => {
     document.body.setAttribute('data-theme', theme);
@@ -62,20 +63,23 @@ const App: React.FC = () => {
     return () => clearTimeout(timer);
   }, []);
 
-  const handleLogin = () => {
-    setUser({
-      name: 'Alex Doe',
-      email: 'alex.doe@example.com',
-      avatarUrl: 'https://picsum.photos/seed/user/200',
-      referralCode: 'ALEXD42',
-      rewardPoints: 2150,
-      ranking: 7,
-    });
-    setIsLoggedIn(true);
-  };
+  useEffect(() => {
+    if (authUser) {
+      setUser({
+        name: (authUser.user_metadata as any)?.full_name || (authUser.email?.split('@')[0] ?? 'User'),
+        email: authUser.email ?? '',
+        avatarUrl: (authUser.user_metadata as any)?.avatar_url || 'https://picsum.photos/seed/user/200',
+        // referralCode: 'WELCOME',
+        // rewardPoints: 0,
+        ranking: 0,
+      });
+    } else {
+      setUser(null);
+    }
+  }, [authUser]);
 
-  const handleLogout = () => {
-    setIsLoggedIn(false);
+  const handleLogout = async () => {
+    await signOut();
     setUser(null);
     setActivePage(Page.Home);
   };
@@ -193,8 +197,8 @@ const App: React.FC = () => {
         return <NotificationScreen onBack={() => setActivePage(notificationBackPage)} />;
       case Page.Settings:
         return <SettingsScreen onBack={() => setActivePage(Page.Profile)} onNavigate={setActivePage} />;
-      case Page.MyWallet:
-        return <MyWalletScreen onBack={() => setActivePage(Page.Profile)} />;
+      // case Page.MyWallet:
+      //   return <MyWalletScreen onBack={() => setActivePage(Page.Profile)} />;
       case Page.HelpCenter:
         return <HelpCenterScreen onBack={() => setActivePage(Page.Profile)} />;
       case Page.BookingTicket:
@@ -217,10 +221,10 @@ const App: React.FC = () => {
         return selectedTournament && <TournamentBracketScreen tournament={selectedTournament} onBack={handleBackToTournaments} />;
       case Page.TournamentResults:
         return selectedTournament && <TournamentResultsScreen tournament={selectedTournament} onBack={handleBackToTournaments} />;
-      case Page.Referral:
-        return user && <ReferralScreen user={user} onBack={() => setActivePage(Page.Profile)} onViewUserProfile={(userId) => handleViewUserProfile(userId, Page.Referral)} />;
-      case Page.Rewards:
-        return user && <RewardsScreen user={user} onBack={() => setActivePage(Page.Profile)} />;
+      // case Page.Referral:
+      //   return user && <ReferralScreen user={user} onBack={() => setActivePage(Page.Profile)} onViewUserProfile={(userId) => handleViewUserProfile(userId, Page.Referral)} />;
+      // case Page.Rewards:
+      //   return user && <RewardsScreen user={user} onBack={() => setActivePage(Page.Profile)} />;
       case Page.CoachProfile:
         return selectedCoach && <CoachProfileScreen coach={selectedCoach} onBack={() => setActivePage(Page.Community)} onBookSession={handleStartCoachBooking} />;
       case Page.CoachBookingFlow:
@@ -242,22 +246,26 @@ const App: React.FC = () => {
     return <SplashScreen />;
   }
 
-  if (!isLoggedIn) {
-    return <LoginScreen onLogin={handleLogin} />;
+  if (loading || showSplash) {
+    return <SplashScreen />;
+  }
+
+  if (!authUser) {
+    return <LoginScreen onLogin={() => {}} />;
   }
 
   const showBottomNav = ![
     Page.BookingFlow, Page.Confirmation, Page.Notifications, Page.Settings, 
-    Page.MyWallet, Page.HelpCenter, Page.BookingTicket, Page.EditProfile, 
+    /* Page.MyWallet, */ Page.HelpCenter, Page.BookingTicket, Page.EditProfile, 
     Page.ChangePassword, Page.AboutUs, Page.TermsOfService, Page.PrivacyPolicy, 
-    Page.TournamentRegistration, Page.TournamentConfirmation, Page.Referral, Page.Rewards, 
+    Page.TournamentRegistration, Page.TournamentConfirmation, /* Page.Referral, Page.Rewards, */ 
     Page.CoachProfile, Page.CoachBookingFlow, Page.CoachBookingConfirmation, Page.UserProfile,
     Page.TournamentBracket, Page.TournamentResults, Page.ChallengePlayer, Page.ChallengeConfirmation
   ].includes(activePage);
 
   return (
-    <div className="bg-[--background] font-sans">
-       <div className="relative mx-auto max-w-md w-full bg-[--background]">
+    <div className="bg-(--background) font-sans">
+       <div className="relative mx-auto max-w-md w-full bg-(--background)">
         <main>{renderActivePage()}</main>
         {showBottomNav && (
           <BottomNav activePage={activePage} setActivePage={setActivePage} />

@@ -48,7 +48,7 @@ export const MyWalletScreen: React.FC<MyWalletScreenProps> = ({ onBack }) => {
         <h1 className="text-xl font-bold">My Wallet</h1>
       </header>
       <main className="p-6">
-        <div className="bg-gradient-to-br from-[--primary] to-orange-400 rounded-2xl p-6 text-black shadow-lg shadow-yellow-500/10">
+        <div className="bg-linear-to-br from-[--primary] to-orange-400 rounded-2xl p-6 text-black shadow-lg shadow-yellow-500/10">
             <p className="text-sm font-medium opacity-80">Current Balance</p>
             <p className="text-5xl font-bold mt-1">RM 150.00</p>
             <button className="mt-4 w-full bg-black/80 text-white font-bold py-2.5 rounded-lg hover:bg-black transition-colors">

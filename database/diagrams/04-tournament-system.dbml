@@ -1,0 +1,212 @@
+// ============================================================================
+// SSB - Tournament System
+// ============================================================================
+// Paste this code into https://dbdiagram.io/d to visualize tournament system
+// ============================================================================
+
+Project SSB_TournamentSystem {
+  database_type: 'PostgreSQL'
+  Note: '''
+    # SSB - Tournament System
+    
+    **Features:**
+    - 🏆 Tournament management with brackets
+    - 📝 Participant registration system
+    - 🎯 Match scheduling and results
+    - 💰 Entry fees and prize pools
+    - 📊 Tournament standings and analytics
+    
+    **Security:**
+    - Tournament info is public (no RLS)
+    - Registrations have RLS (users see own only)
+    - Admins can manage all tournament data
+  '''
+}
+
+// ============================================================================
+// ENUMS
+// ============================================================================
+
+Enum sport_type {
+  BADMINTON
+  BOXING
+}
+
+Enum tournament_status {
+  REGISTRATION_OPEN
+  LIVE
+  COMPLETED
+}
+
+// ============================================================================
+// EXTERNAL REFERENCES (for visualization)
+// ============================================================================
+
+Table users {
+  id uuid [pk]
+  full_name varchar(255)
+  email varchar(255)
+  Note: 'External: User Management System'
+}
+
+Table locations {
+  id uuid [pk]
+  name varchar(255)
+  Note: 'External: Location & Facilities System'
+}
+
+Table courts {
+  id uuid [pk]
+  name varchar(255)
+  Note: 'External: Location & Facilities System'
+}
+
+// ============================================================================
+// TOURNAMENT SYSTEM TABLES
+// ============================================================================
+
+Table tournaments {
+  id uuid [pk, default: `uuid_generate_v4()`]
+  name varchar(255) [not null, note: 'e.g., "SSB Badminton Open 2024"']
+  description text
+  sport_type sport_type [not null]
+  location_id uuid [ref: > locations.id, note: 'Main tournament venue']
+  start_date date [not null]
+  end_date date [not null]
+  registration_deadline date [not null]
+  entry_fee decimal(8,2) [default: 0.00]
+  prize_pool decimal(10,2) [note: 'Total prize money']
+  max_participants integer [not null]
+  current_participants integer [default: 0, note: 'Auto-updated via triggers']
+  status tournament_status [default: 'REGISTRATION_OPEN']
+  banner_url text [note: 'Tournament poster/banner image']
+  rules text [note: 'Tournament rules and regulations']
+  created_by uuid [ref: > users.id, note: 'Admin who created tournament']
+  
+  created_at timestamptz [default: `now()`]
+  updated_at timestamptz [default: `now()`]
+  
+  indexes {
+    (sport_type, status) [name: 'sport_status_filter']
+    (status, registration_deadline) [name: 'active_tournaments']
+    (start_date, end_date) [name: 'date_range']
+    (location_id) [name: 'venue_tournaments']
+  }
+  
+  Note: '''
+    **Tournament Management**
+    - Main tournament entity with all details
+    - Supports both badminton and boxing tournaments
+    - Auto-updates participant count via triggers
+    - Public access (no RLS) for tournament info
+    - Status workflow: REGISTRATION_OPEN → LIVE → COMPLETED
+  '''
+}
+
+Table tournament_registrations {
+  id uuid [pk, default: `uuid_generate_v4()`]
+  tournament_id uuid [ref: > tournaments.id, not null]
+  user_id uuid [ref: > users.id, not null]
+  registration_date timestamptz [default: `now()`]
+  payment_status varchar(20) [default: 'PENDING', note: 'PENDING, PAID, REFUNDED']
+  team_name varchar(255) [note: 'For team tournaments']
+  partner_user_id uuid [ref: > users.id, note: 'For doubles/pairs']
+  
+  created_at timestamptz [default: `now()`]
+  
+  indexes {
+    (tournament_id, user_id) [unique, name: 'unique_registration']
+    (user_id) [name: 'user_tournaments']
+    (tournament_id, payment_status) [name: 'payment_tracking']
+    (registration_date) [name: 'registration_timeline']
+  }
+  
+  Note: '''
+    **Tournament Registrations**
+    - Participant sign-ups for tournaments
+    - Supports singles and doubles/pairs
+    - Payment tracking for entry fees
+    - Triggers update tournament participant count
+    - RLS: Users see own registrations, Admins see all
+  '''
+}
+
+Table tournament_matches {
+  id uuid [pk, default: `uuid_generate_v4()`]
+  tournament_id uuid [ref: > tournaments.id, not null]
+  round_number integer [not null, note: '1=First Round, 2=Quarter, 3=Semi, 4=Final']
+  match_number integer [not null, note: 'Match number within the round']
+  player1_id uuid [ref: > users.id, note: 'First participant']
+  player2_id uuid [ref: > users.id, note: 'Second participant']
+  winner_id uuid [ref: > users.id, note: 'Match winner (NULL if not played)']
+  score varchar(100) [note: 'Match score: "21-15, 21-18" or "3-1"']
+  match_date timestamptz [note: 'Scheduled match date/time']
+  court_id uuid [ref: > courts.id, note: 'Assigned court for the match']
+  
+  created_at timestamptz [default: `now()`]
+  
+  indexes {
+    (tournament_id, round_number) [name: 'tournament_rounds']
+    (tournament_id, round_number, match_number) [name: 'match_lookup']
+    (player1_id) [name: 'player1_matches']
+    (player2_id) [name: 'player2_matches']
+    (winner_id) [name: 'winner_matches']
+    (match_date) [name: 'schedule_lookup']
+    (court_id, match_date) [name: 'court_schedule']
+  }
+  
+  Note: '''
+    **Tournament Bracket Matches**
+    - Individual matches within tournament brackets
+    - Supports elimination-style tournaments
+    - Court assignment and scheduling
+    - Score tracking and winner determination
+    - Public access for match results and schedules
+  '''
+}
+
+// ============================================================================
+// RELATIONSHIPS VISUALIZATION
+// ============================================================================
+
+// Tournament main relationships
+Ref: locations.id < tournaments.location_id [delete: restrict]
+Ref: users.id < tournaments.created_by [delete: set null]
+
+// Tournament registrations
+Ref: tournaments.id < tournament_registrations.tournament_id [delete: cascade]
+Ref: users.id < tournament_registrations.user_id [delete: cascade]
+Ref: users.id < tournament_registrations.partner_user_id [delete: set null]
+
+// Tournament matches
+Ref: tournaments.id < tournament_matches.tournament_id [delete: cascade]
+Ref: users.id < tournament_matches.player1_id [delete: set null]
+Ref: users.id < tournament_matches.player2_id [delete: set null]
+Ref: users.id < tournament_matches.winner_id [delete: set null]
+Ref: courts.id < tournament_matches.court_id [delete: set null]
+
+// ============================================================================
+// TOURNAMENT BRACKET EXAMPLE
+// ============================================================================
+
+/*
+Tournament Bracket Structure Example:
+
+Round 1 (8 players):
+- Match 1: Player A vs Player B → Winner AB
+- Match 2: Player C vs Player D → Winner CD  
+- Match 3: Player E vs Player F → Winner EF
+- Match 4: Player G vs Player H → Winner GH
+
+Round 2 (Semi-finals):
+- Match 1: Winner AB vs Winner CD → Winner ABCD
+- Match 2: Winner EF vs Winner GH → Winner EFGH
+
+Round 3 (Final):
+- Match 1: Winner ABCD vs Winner EFGH → Champion
+
+Database representation:
+- round_number: 1, 2, 3
+- match_number: 1, 2, 3, 4 (for round 1), 1, 2 (for round 2), 1 (for round 3)
+- winner_id gets populated as matches are completed
+*/

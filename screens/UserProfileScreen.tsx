@@ -16,7 +16,7 @@ const StatBox: React.FC<{ label: string; value: string | number; }> = ({ label, 
 
 export const UserProfileScreen: React.FC<UserProfileScreenProps> = ({ user, onBack, onChallenge }) => {
   return (
-    <div className="text-[--text-primary] min-h-screen bg-[--background]">
+    <div className="text-(--text-primary) min-h-screen bg-(--background)">
       <header className="absolute top-0 left-0 right-0 z-10 p-4 flex items-center">
         <button onClick={onBack} className="mr-4 p-2 rounded-full bg-black/30 hover:bg-black/50 backdrop-blur-sm text-white">
           <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -29,21 +29,21 @@ export const UserProfileScreen: React.FC<UserProfileScreenProps> = ({ user, onBa
         {/* Header Section */}
         <div className="relative h-52">
             <img src={user.avatarUrl} alt={user.name} className="w-full h-full object-cover object-top blur-sm" />
-            <div className="absolute inset-0 bg-gradient-to-t from-[--background] via-[--background]/70 to-transparent"></div>
+            <div className="absolute inset-0 bg-linear-to-t from-(--background) via-(--background)/70 to-transparent"></div>
             <div className="absolute -bottom-14 left-1/2 -translate-x-1/2">
-                 <div className="w-28 h-28 rounded-full bg-gradient-to-br from-[--primary] to-orange-400 p-1">
+                 <div className="w-28 h-28 rounded-full bg-linear-to-br from-(--primary) to-orange-400 p-1">
                     <img src={user.avatarUrl} alt={user.name} className="w-full h-full rounded-full object-cover border-4 border-[--background]" />
                 </div>
             </div>
         </div>
 
         <div className="pt-20 p-6 text-center">
-            <h1 className="text-3xl font-bold text-[--text-primary]">{user.name}</h1>
-            <p className="text-sm text-[--text-secondary] mt-1">Joined {user.joinDate}</p>
+            <h1 className="text-3xl font-bold text-(--text-primary)">{user.name}</h1>
+            <p className="text-sm text-(--text-secondary) mt-1">Joined {user.joinDate}</p>
         </div>
 
         <div className="px-6">
-             <div className="mb-8 bg-gradient-to-r from-[--surface-alt] to-[--surface] p-4 rounded-xl flex justify-around text-center border border-[--border]">
+             <div className="mb-8 bg-linear-to-r from-(--surface-alt) to-(--surface) p-4 rounded-xl flex justify-around text-center border border-(--border)">
                 <StatBox label="Rank" value={`#${user.ranking}`} />
                 <div className="w-px bg-[--border]"></div>
                 <StatBox label="Points" value={user.points.toLocaleString()} />
