@@ -1,16 +1,55 @@
-import React, { useState } from 'react';
-import { MOCK_TOURNAMENTS, MOCK_PLAYER_RANKINGS } from '../constants';
+import React, { useState, useEffect } from 'react';
+import { MOCK_PLAYER_RANKINGS } from '../constants';
 import { Tournament, TournamentStatus, Sport, PlayerRanking } from '../types';
 import { BadmintonIcon } from '../components/icons/SportIcons';
+import { supabase } from '../lib/supabase';
+import { useAuth } from '../contexts/AuthContext';
 
 interface TournamentsScreenProps {
     onRegister: (tournament: Tournament) => void;
     onViewBracket: (tournament: Tournament) => void;
     onViewResults: (tournament: Tournament) => void;
     onViewUserProfile: (userId: string) => void;
+    onViewRegistration: (tournament: Tournament) => void;
 }
 
 type ActiveTab = TournamentStatus | 'Leaderboard';
+
+// Helper function to map DB status to UI status
+const mapDbStatusToUiStatus = (dbStatus: string): TournamentStatus => {
+    switch (dbStatus) {
+        case 'REGISTRATION_OPEN':
+            return 'Registration Open';
+        case 'LIVE':
+            return 'Live';
+        case 'COMPLETED':
+            return 'Completed';
+        default:
+            return 'Registration Open';
+    }
+};
+
+// Helper function to format date
+const formatDate = (startDate: string, endDate: string): string => {
+    const start = new Date(startDate);
+    const end = new Date(endDate);
+    
+    if (startDate === endDate) {
+        return start.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    }
+    
+    const startMonth = start.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    const endMonth = end.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    return `${startMonth} - ${endMonth}`;
+};
+
+// Helper function to format prize
+const formatPrize = (prizePool: number | null): string => {
+    if (!prizePool || prizePool === 0) {
+        return 'Gear & Vouchers';
+    }
+    return `RM ${prizePool.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
+};
 
 const TabButton: React.FC<{ label: string; count?: number; isActive: boolean; onClick: () => void; }> = ({ label, count, isActive, onClick }) => (
     <button
@@ -24,7 +63,7 @@ const TabButton: React.FC<{ label: string; count?: number; isActive: boolean; on
     </button>
 );
 
-const TournamentCard: React.FC<{ tournament: Tournament; onRegister: (tournament: Tournament) => void; onViewBracket: (tournament: Tournament) => void; onViewResults: (tournament: Tournament) => void; }> = ({ tournament, onRegister, onViewBracket, onViewResults }) => {
+const TournamentCard: React.FC<{ tournament: Tournament; isRegistered: boolean; onRegister: (tournament: Tournament) => void; onViewBracket: (tournament: Tournament) => void; onViewResults: (tournament: Tournament) => void; onViewRegistration: (tournament: Tournament) => void; }> = ({ tournament, isRegistered, onRegister, onViewBracket, onViewResults, onViewRegistration }) => {
     const statusStyles: { [key in TournamentStatus]: string } = {
         'Registration Open': 'bg-green-500',
         'Live': 'bg-red-500 animate-pulse',
@@ -34,7 +73,11 @@ const TournamentCard: React.FC<{ tournament: Tournament; onRegister: (tournament
     const handleButtonClick = () => {
         switch (tournament.status) {
             case 'Registration Open':
-                onRegister(tournament);
+                if (isRegistered) {
+                    onViewRegistration(tournament);
+                } else {
+                    onRegister(tournament);
+                }
                 break;
             case 'Live':
                 onViewBracket(tournament);
@@ -47,12 +90,12 @@ const TournamentCard: React.FC<{ tournament: Tournament; onRegister: (tournament
     
     const getButtonText = () => {
         switch (tournament.status) {
-            case 'Registration Open': return 'Register Now';
+            case 'Registration Open': 
+                return isRegistered ? 'View Registration' : 'Register Now';
             case 'Live': return 'View Bracket';
             case 'Completed': return 'View Results';
         }
     }
-
 
     return (
         <div className="bg-(--surface) rounded-xl overflow-hidden shadow-lg border border-(--border)">
@@ -113,12 +156,92 @@ const Leaderboard: React.FC<{ onViewUserProfile: (userId: string) => void }> = (
     )
 }
 
-export const TournamentsScreen: React.FC<TournamentsScreenProps> = ({ onRegister, onViewBracket, onViewResults, onViewUserProfile }) => {
+export const TournamentsScreen: React.FC<TournamentsScreenProps> = ({ onRegister, onViewBracket, onViewResults, onViewUserProfile, onViewRegistration }) => {
+    const { user: authUser } = useAuth();
     const [activeTab, setActiveTab] = useState<ActiveTab>('Registration Open');
-    
-    const upcomingTournaments = MOCK_TOURNAMENTS.filter(t => t.status === 'Registration Open');
-    const liveTournaments = MOCK_TOURNAMENTS.filter(t => t.status === 'Live');
-    const completedTournaments = MOCK_TOURNAMENTS.filter(t => t.status === 'Completed');
+    const [tournaments, setTournaments] = useState<Tournament[]>([]);
+    const [registeredTournamentIds, setRegisteredTournamentIds] = useState<Set<string>>(new Set());
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState<string | null>(null);
+
+    useEffect(() => {
+        fetchTournaments();
+    }, []);
+
+    useEffect(() => {
+        if (authUser && tournaments.length > 0) {
+            fetchRegistrationStatus();
+        }
+    }, [authUser, tournaments]);
+
+    const fetchTournaments = async () => {
+        try {
+            setLoading(true);
+            setError(null);
+
+            const { data, error: fetchError } = await supabase
+                .from('tournaments')
+                .select('*')
+                .order('start_date', { ascending: true });
+
+            if (fetchError) {
+                console.error('Error fetching tournaments:', fetchError);
+                setError('Failed to load tournaments');
+                return;
+            }
+
+            if (data) {
+                const mappedTournaments: Tournament[] = data.map((t: any) => ({
+                    id: t.id,
+                    name: t.name,
+                    sport: t.sport_type as Sport,
+                    date: formatDate(t.start_date, t.end_date),
+                    prize: formatPrize(t.prize_pool),
+                    participants: t.current_participants || 0,
+                    maxParticipants: t.max_participants,
+                    status: mapDbStatusToUiStatus(t.status),
+                    bannerUrl: t.banner_url || 'https://picsum.photos/seed/tournament/800/400',
+                    entryFee: parseFloat(t.entry_fee) || 0,
+                }));
+
+                setTournaments(mappedTournaments);
+            }
+        } catch (err) {
+            console.error('Error in fetchTournaments:', err);
+            setError('An unexpected error occurred');
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const fetchRegistrationStatus = async () => {
+        if (!authUser || tournaments.length === 0) return;
+
+        try {
+            const tournamentIds = tournaments.map(t => t.id);
+            const { data, error } = await supabase
+                .from('tournament_registrations')
+                .select('tournament_id')
+                .eq('user_id', authUser.id)
+                .in('tournament_id', tournamentIds);
+
+            if (error) {
+                console.error('Error fetching registration status:', error);
+                return;
+            }
+
+            if (data) {
+                const registeredIds = new Set(data.map(r => r.tournament_id));
+                setRegisteredTournamentIds(registeredIds);
+            }
+        } catch (err) {
+            console.error('Error in fetchRegistrationStatus:', err);
+        }
+    };
+
+    const upcomingTournaments = tournaments.filter(t => t.status === 'Registration Open');
+    const liveTournaments = tournaments.filter(t => t.status === 'Live');
+    const completedTournaments = tournaments.filter(t => t.status === 'Completed');
     
     const tabs: { label: string, status: ActiveTab, count?: number, data?: Tournament[] }[] = [
         { label: 'Upcoming', status: 'Registration Open', count: upcomingTournaments.length, data: upcomingTournaments },
@@ -127,7 +250,7 @@ export const TournamentsScreen: React.FC<TournamentsScreenProps> = ({ onRegister
         { label: 'Leaderboard', status: 'Leaderboard' },
     ];
 
-    const currentTournaments = MOCK_TOURNAMENTS.filter(t => t.status === activeTab);
+    const currentTournaments = tournaments.filter(t => t.status === activeTab);
     
     return (
         <div className="text-(--text-primary) min-h-screen pb-24">
@@ -148,17 +271,36 @@ export const TournamentsScreen: React.FC<TournamentsScreenProps> = ({ onRegister
             </div>
 
             <main className="p-6">
-                {activeTab === 'Leaderboard' ? (
+                {loading ? (
+                    <div className="flex items-center justify-center py-20">
+                        <div className="text-center">
+                            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-(--primary) mx-auto mb-4"></div>
+                            <p className="text-(--text-secondary)">Loading tournaments...</p>
+                        </div>
+                    </div>
+                ) : error ? (
+                    <div className="text-center py-20">
+                        <p className="text-red-400 mb-4">{error}</p>
+                        <button
+                            onClick={fetchTournaments}
+                            className="px-4 py-2 bg-(--primary) text-black font-bold rounded-lg hover:bg-(--primary-hover) transition-colors"
+                        >
+                            Retry
+                        </button>
+                    </div>
+                ) : activeTab === 'Leaderboard' ? (
                     <Leaderboard onViewUserProfile={onViewUserProfile} />
                 ) : currentTournaments.length > 0 ? (
                     <div className="space-y-4">
                         {currentTournaments.map(tournament => (
                             <TournamentCard 
                                 key={tournament.id} 
-                                tournament={tournament} 
+                                tournament={tournament}
+                                isRegistered={registeredTournamentIds.has(tournament.id)}
                                 onRegister={onRegister}
                                 onViewBracket={onViewBracket}
                                 onViewResults={onViewResults}
+                                onViewRegistration={onViewRegistration}
                             />
                         ))}
                     </div>

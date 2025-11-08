@@ -21,6 +21,8 @@ import { CommunityScreen } from './screens/CommunityScreen';
 import { TournamentsScreen } from './screens/TournamentsScreen';
 import { TournamentRegistrationScreen } from './screens/TournamentRegistrationScreen';
 import { TournamentConfirmationScreen } from './screens/TournamentConfirmationScreen';
+import { TournamentRegistrationFailedScreen } from './screens/TournamentRegistrationFailedScreen';
+import { TournamentRegistrationDetailScreen } from './screens/TournamentRegistrationDetailScreen';
 import { TournamentBracketScreen } from './screens/TournamentBracketScreen';
 import { TournamentResultsScreen } from './screens/TournamentResultsScreen';
 // import { ReferralScreen } from './screens/ReferralScreen';
@@ -135,6 +137,15 @@ const App: React.FC = () => {
   const handleTournamentRegistrationComplete = () => {
     setActivePage(Page.TournamentConfirmation);
   };
+
+  const handleTournamentRegistrationFailed = () => {
+    setActivePage(Page.TournamentRegistrationFailed);
+  };
+
+  const handleViewTournamentRegistration = (tournament: Tournament) => {
+    setSelectedTournament(tournament);
+    setActivePage(Page.TournamentRegistrationDetail);
+  };
   
   const handleViewBracket = (tournament: Tournament) => {
     setSelectedTournament(tournament);
@@ -190,7 +201,7 @@ const App: React.FC = () => {
       case Page.Community:
         return <CommunityScreen onViewCoachProfile={handleViewCoachProfile} onViewUserProfile={(userId) => handleViewUserProfile(userId, Page.Community)} />;
       case Page.Tournaments:
-        return <TournamentsScreen onRegister={handleStartTournamentRegistration} onViewBracket={handleViewBracket} onViewResults={handleViewResults} onViewUserProfile={(userId) => handleViewUserProfile(userId, Page.Tournaments)} />;
+        return <TournamentsScreen onRegister={handleStartTournamentRegistration} onViewBracket={handleViewBracket} onViewResults={handleViewResults} onViewUserProfile={(userId) => handleViewUserProfile(userId, Page.Tournaments)} onViewRegistration={handleViewTournamentRegistration} />;
       case Page.Profile:
         return user && <ProfileScreen user={user} onLogout={handleLogout} setActivePage={setActivePage} theme={theme} toggleTheme={toggleTheme} />;
       case Page.Notifications:
@@ -214,9 +225,20 @@ const App: React.FC = () => {
       case Page.PrivacyPolicy:
         return <PrivacyPolicyScreen onBack={() => setActivePage(Page.Settings)} />;
       case Page.TournamentRegistration:
-        return selectedTournament && <TournamentRegistrationScreen tournament={selectedTournament} onBack={handleBackToTournaments} onConfirm={handleTournamentRegistrationComplete} />;
+        return selectedTournament && (
+          <TournamentRegistrationScreen 
+            tournament={selectedTournament} 
+            onBack={handleBackToTournaments} 
+            onConfirm={handleTournamentRegistrationComplete}
+            onRegistrationFailed={handleTournamentRegistrationFailed}
+          />
+        );
       case Page.TournamentConfirmation:
         return <TournamentConfirmationScreen onGoToTournaments={() => setActivePage(Page.Tournaments)} onGoToBookings={() => setActivePage(Page.Bookings)} />;
+      case Page.TournamentRegistrationFailed:
+        return <TournamentRegistrationFailedScreen onGoToTournaments={() => setActivePage(Page.Tournaments)} onGoToBookings={() => setActivePage(Page.Bookings)} />;
+      case Page.TournamentRegistrationDetail:
+        return selectedTournament && <TournamentRegistrationDetailScreen tournament={selectedTournament} onBack={handleBackToTournaments} />;
       case Page.TournamentBracket:
         return selectedTournament && <TournamentBracketScreen tournament={selectedTournament} onBack={handleBackToTournaments} />;
       case Page.TournamentResults:
@@ -258,7 +280,7 @@ const App: React.FC = () => {
     Page.BookingFlow, Page.Confirmation, Page.Notifications, Page.Settings, 
     /* Page.MyWallet, */ Page.HelpCenter, Page.BookingTicket, Page.EditProfile, 
     Page.ChangePassword, Page.AboutUs, Page.TermsOfService, Page.PrivacyPolicy, 
-    Page.TournamentRegistration, Page.TournamentConfirmation, /* Page.Referral, Page.Rewards, */ 
+    Page.TournamentRegistration, Page.TournamentConfirmation, Page.TournamentRegistrationFailed, Page.TournamentRegistrationDetail, /* Page.Referral, Page.Rewards, */ 
     Page.CoachProfile, Page.CoachBookingFlow, Page.CoachBookingConfirmation, Page.UserProfile,
     Page.TournamentBracket, Page.TournamentResults, Page.ChallengePlayer, Page.ChallengeConfirmation
   ].includes(activePage);

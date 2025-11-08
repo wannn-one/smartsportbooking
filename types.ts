@@ -28,6 +28,8 @@ export enum Page {
   UserProfile = 'USER_PROFILE',
   TournamentBracket = 'TOURNAMENT_BRACKET',
   TournamentResults = 'TOURNAMENT_RESULTS',
+  TournamentRegistrationFailed = 'TOURNAMENT_REGISTRATION_FAILED',
+  TournamentRegistrationDetail = 'TOURNAMENT_REGISTRATION_DETAIL',
   ChallengePlayer = 'CHALLENGE_PLAYER',
   ChallengeConfirmation = 'CHALLENGE_CONFIRMATION',
 }
