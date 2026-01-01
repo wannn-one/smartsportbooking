@@ -33,9 +33,15 @@ import { CoachBookingConfirmationScreen } from './screens/CoachBookingConfirmati
 import { UserProfileScreen } from './screens/UserProfileScreen';
 import { ChallengePlayerScreen } from './screens/ChallengePlayerScreen';
 import { ChallengeConfirmationScreen } from './screens/ChallengeConfirmationScreen';
+import { AdminDashboardScreen } from './screens/admin/AdminDashboardScreen';
+import { AdminTournamentsScreen } from './screens/admin/AdminTournamentsScreen';
+import { AdminTournamentDetailScreen } from './screens/admin/AdminTournamentDetailScreen';
+import { AdminCommunityScreen } from './screens/admin/AdminCommunityScreen';
+import { PostDetailScreen } from './screens/PostDetailScreen';
 import { BottomNav } from './components/BottomNav';
 import { MOCK_PUBLIC_USERS } from './constants';
 import { useAuth } from './contexts/AuthContext';
+import { supabase } from './lib/supabase';
 
 export type Theme = 'light' | 'dark';
 
@@ -52,6 +58,7 @@ const App: React.FC = () => {
   const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
   const [userProfileBackPage, setUserProfileBackPage] = useState<Page>(Page.Community);
   const [challengedUser, setChallengedUser] = useState<PublicUser | null>(null);
+  const [selectedPostId, setSelectedPostId] = useState<string | null>(null);
   const { user: authUser, loading, signOut } = useAuth();
 
   useEffect(() => {
@@ -65,19 +72,45 @@ const App: React.FC = () => {
     return () => clearTimeout(timer);
   }, []);
 
+  // Handle URL Routing for Deep Links
   useEffect(() => {
-    if (authUser) {
-      setUser({
-        name: (authUser.user_metadata as any)?.full_name || (authUser.email?.split('@')[0] ?? 'User'),
-        email: authUser.email ?? '',
-        avatarUrl: (authUser.user_metadata as any)?.avatar_url || 'https://picsum.photos/seed/user/200',
-        // referralCode: 'WELCOME',
-        // rewardPoints: 0,
-        ranking: 0,
-      });
-    } else {
-      setUser(null);
+    const path = window.location.pathname;
+    if (path.startsWith('/post/')) {
+        const postId = path.split('/post/')[1];
+        if (postId) {
+            setSelectedPostId(postId);
+            setActivePage(Page.PostDetail);
+        }
     }
+  }, []);
+
+  useEffect(() => {
+    const fetchUserProfile = async () => {
+      if (authUser) {
+        const { data: userProfile } = await supabase
+          .from('users')
+          .select('role')
+          .eq('id', authUser.id)
+          .single();
+
+        setUser({
+          name: (authUser.user_metadata as any)?.full_name || (authUser.email?.split('@')[0] ?? 'User'),
+          email: authUser.email ?? '',
+          avatarUrl: (authUser.user_metadata as any)?.avatar_url || 'https://picsum.photos/seed/user/200',
+          referralCode: 'WELCOME',
+          rewardPoints: 0,
+          ranking: 0,
+          role: userProfile?.role,
+
+        });
+
+        console.log(user);
+      } else {
+        setUser(null);
+      }
+    };
+
+    fetchUserProfile();
   }, [authUser]);
 
   const handleLogout = async () => {
@@ -259,6 +292,28 @@ const App: React.FC = () => {
         return challengedUser && <ChallengePlayerScreen user={challengedUser} onBack={() => setActivePage(Page.UserProfile)} onSendChallenge={handleSendChallenge} />;
       case Page.ChallengeConfirmation:
         return <ChallengeConfirmationScreen onDone={() => setActivePage(Page.UserProfile)} />;
+      case Page.ChallengeConfirmation:
+        return <ChallengeConfirmationScreen onDone={() => setActivePage(Page.UserProfile)} />;
+      case Page.AdminDashboard:
+        return <AdminDashboardScreen onBack={() => setActivePage(Page.Profile)} onNavigate={setActivePage} />;
+      case Page.AdminTournaments:
+        return <AdminTournamentsScreen onBack={() => setActivePage(Page.AdminDashboard)} onNavigate={setActivePage} onSelectTournament={setSelectedTournament} />;
+      case Page.AdminTournamentDetail:
+        return selectedTournament && <AdminTournamentDetailScreen tournament={selectedTournament} onBack={() => setActivePage(Page.AdminTournaments)} />;
+      case Page.AdminCommunity:
+        return <AdminCommunityScreen onBack={() => setActivePage(Page.AdminDashboard)} />;
+      case Page.PostDetail:
+        return selectedPostId && (
+            <PostDetailScreen 
+                postId={selectedPostId} 
+                onBack={() => {
+                    // Reset URL to root when going back
+                    window.history.pushState({}, '', '/');
+                    setActivePage(Page.Community);
+                }}
+                onViewUserProfile={(userId) => handleViewUserProfile(userId, Page.PostDetail)}
+            />
+        );
       default:
         return user && <HomeScreen user={user} onStartBooking={handleStartBooking} onViewNotifications={() => handleOpenNotifications(Page.Home)} />;
     }
@@ -282,7 +337,9 @@ const App: React.FC = () => {
     Page.ChangePassword, Page.AboutUs, Page.TermsOfService, Page.PrivacyPolicy, 
     Page.TournamentRegistration, Page.TournamentConfirmation, Page.TournamentRegistrationFailed, Page.TournamentRegistrationDetail, /* Page.Referral, Page.Rewards, */ 
     Page.CoachProfile, Page.CoachBookingFlow, Page.CoachBookingConfirmation, Page.UserProfile,
-    Page.TournamentBracket, Page.TournamentResults, Page.ChallengePlayer, Page.ChallengeConfirmation
+    Page.TournamentBracket, Page.TournamentResults, Page.ChallengePlayer, Page.ChallengeConfirmation,
+    Page.AdminDashboard, Page.AdminTournaments, Page.AdminTournamentDetail, Page.AdminCommunity,
+    Page.PostDetail
   ].includes(activePage);
 
   return (

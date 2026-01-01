@@ -139,19 +139,86 @@ const tierColors: { [key in PlayerRanking['tier']]: string } = {
 };
 
 const Leaderboard: React.FC<{ onViewUserProfile: (userId: string) => void }> = ({ onViewUserProfile }) => {
+    const [rankings, setRankings] = useState<PlayerRanking[]>([]);
+    const [loading, setLoading] = useState(true);
+    const [limit, setLimit] = useState<number>(10);
+
+    useEffect(() => {
+        const fetchLeaderboard = async () => {
+            setLoading(true);
+            try {
+                const { data, error } = await supabase.rpc('get_leaderboard', { limit_count: limit });
+                
+                if (error) {
+                    console.error('Error fetching leaderboard:', error);
+                    // Fallback to mock data if RPC fails (e.g. function not created yet)
+                    setRankings(MOCK_PLAYER_RANKINGS.slice(0, limit));
+                } else if (data) {
+                    const mappedRankings: PlayerRanking[] = data.map((item: any) => ({
+                        rank: Number(item.rank),
+                        player: {
+                            id: item.user_id,
+                            name: item.full_name || 'Unknown User',
+                            avatarUrl: item.avatar_url || 'https://picsum.photos/seed/user/200',
+                        },
+                        points: item.points,
+                        tier: item.tier as 'Bronze' | 'Silver' | 'Gold' | 'Platinum',
+                    }));
+                    setRankings(mappedRankings);
+                }
+            } catch (err) {
+                console.error('Unexpected error fetching leaderboard:', err);
+                setRankings(MOCK_PLAYER_RANKINGS.slice(0, limit));
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        fetchLeaderboard();
+    }, [limit]);
+
     return (
-        <div className="space-y-2">
-            {MOCK_PLAYER_RANKINGS.map(p => (
-                 <button key={p.rank} onClick={() => onViewUserProfile(p.player.id)} className={`w-full bg-[--surface] p-3 rounded-lg flex items-center space-x-4 text-left ${tierColors[p.tier]} hover:bg-[--surface-alt] transition-colors`}>
-                    <span className="font-bold text-lg text-[--text-secondary] w-8 text-center">{p.rank}</span>
-                    <img src={p.player.avatarUrl} alt={p.player.name} className="w-10 h-10 rounded-full" />
-                    <div className="grow">
-                        <p className="font-bold text-[--text-primary]">{p.player.name}</p>
-                        <p className="text-xs text-[--text-secondary]">{p.tier}</p>
-                    </div>
-                    <p className="font-bold text-[--primary]">{p.points.toLocaleString()} pts</p>
-                </button>
-            ))}
+        <div className="space-y-4">
+            <div className="flex space-x-2 overflow-x-auto pb-2">
+                {[5, 10, 30].map((l) => (
+                    <button
+                        key={l}
+                        onClick={() => setLimit(l)}
+                        className={`px-4 py-1.5 rounded-full text-sm font-medium transition-colors whitespace-nowrap ${
+                            limit === l 
+                                ? 'bg-(--primary) text-black' 
+                                : 'bg-(--surface-alt) text-(--text-secondary) hover:bg-(--surface-alt)/80'
+                        }`}
+                    >
+                        Top {l}
+                    </button>
+                ))}
+            </div>
+
+            {loading ? (
+                <div className="flex justify-center py-10">
+                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-(--primary)"></div>
+                </div>
+            ) : (
+                <div className="space-y-2">
+                    {rankings.map(p => (
+                        <button key={p.rank} onClick={() => onViewUserProfile(p.player.id)} className={`w-full bg-[--surface] p-3 rounded-lg flex items-center space-x-4 text-left ${tierColors[p.tier] || 'border-l-4 border-gray-400'} hover:bg-[--surface-alt] transition-colors`}>
+                            <span className="font-bold text-lg text-[--text-secondary] w-8 text-center">{p.rank}</span>
+                            <img src={p.player.avatarUrl} alt={p.player.name} className="w-10 h-10 rounded-full object-cover" />
+                            <div className="grow">
+                                <p className="font-bold text-[--text-primary]">{p.player.name}</p>
+                                <p className="text-xs text-[--text-secondary]">{p.tier}</p>
+                            </div>
+                            <p className="font-bold text-[--primary]">{p.points.toLocaleString()} pts</p>
+                        </button>
+                    ))}
+                    {rankings.length === 0 && (
+                        <div className="text-center py-10 text-[--text-secondary]">
+                            No rankings available yet.
+                        </div>
+                    )}
+                </div>
+            )}
         </div>
     )
 }

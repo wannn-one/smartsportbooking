@@ -125,6 +125,13 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ user, onLogout, se
             icon={<span className="text-xl">❓</span>} 
             onClick={() => setActivePage(Page.HelpCenter)}
         />
+        {user.role === 'ADMIN' && (
+          <ProfileMenuItem 
+              label="Admin Dashboard" 
+              icon={<span className="text-xl">🛡️</span>} 
+              onClick={() => setActivePage(Page.AdminDashboard)}
+          />
+        )}
       </main>
 
       <div className="mt-12">

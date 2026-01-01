@@ -32,6 +32,11 @@ export enum Page {
   TournamentRegistrationDetail = 'TOURNAMENT_REGISTRATION_DETAIL',
   ChallengePlayer = 'CHALLENGE_PLAYER',
   ChallengeConfirmation = 'CHALLENGE_CONFIRMATION',
+  AdminDashboard = 'ADMIN_DASHBOARD',
+  AdminTournaments = 'ADMIN_TOURNAMENTS',
+  AdminTournamentDetail = 'ADMIN_TOURNAMENT_DETAIL',
+  AdminCommunity = 'ADMIN_COMMUNITY',
+  PostDetail = 'POST_DETAIL',
 }
 
 export enum Sport {
@@ -46,6 +51,7 @@ export interface User {
   referralCode: string;
   rewardPoints: number;
   ranking: number;
+  role?: string;
 }
 
 export interface PublicUser {
@@ -99,18 +105,27 @@ export interface Notification {
 }
 
 export interface CommunityPost {
-  id: string;
-  user: {
-    id: string;
-    name: string;
-    avatarUrl: string;
-  };
-  timestamp: string;
+  post_id: string;
+  user_id: string;
+  username: string;
+  full_name: string | null; // Bisa null dari DB
+  avatar_url: string | null; // Bisa null dari DB
   content: string;
-  imageUrl?: string;
-  likes: number;
-  comments: number;
-  category: 'General' | 'Coaching' | 'Opportunities';
+  image_url: string | null;
+  created_at: string;
+  likes_count: number;
+  reply_count: number; // Sesuai dengan function SQL
+  is_liked_by_user: boolean;
+}
+
+export interface CommunityComment {
+  comment_id: string;
+  post_id: string;
+  user_id: string;
+  full_name: string | null;
+  avatar_url: string | null;
+  content: string;
+  created_at: string;
 }
 
 export type TournamentStatus = 'Registration Open' | 'Live' | 'Completed';

@@ -12,6 +12,7 @@
     "@supabase/supabase-js": "^2.77.0",
     "@tailwindcss/vite": "^4.1.16",
     "dotenv": "^17.2.3",
+    "lucide-react": "^0.555.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "tailwindcss": "^4.1.16"
